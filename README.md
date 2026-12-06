@@ -6,7 +6,7 @@ la interfaz está escrita en Kotlin + Jetpack Compose y la música se reproduce 
 
 ## Descarga
 
-Puedes descargar el archivo APK compilado de la aplicación directamente haciendo clic en [Descargar APK (v0.10.0)](https://github.com/allejandro3/ytm-rs_but_movile/releases/latest/download/YTM-rs_movile.apk) o visitando los [Releases de GitHub](releases/latest).
+Puedes descargar el archivo APK compilado de la aplicación directamente haciendo clic en [Descargar APK (v0.10.0)](https://github.com/allejandro3/ytm-rs_but_movile/releases/latest/download/YTM-rs_movile.apk) o visitando los [Releases de GitHub](https://github.com/allejandro3/ytm-rs_but_movile/releases).
 
 ![Inicio](shots/31_final_cold_home.png)
 
