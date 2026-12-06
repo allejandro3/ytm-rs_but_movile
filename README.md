@@ -4,6 +4,10 @@ Cliente nativo de YouTube Music para Android, inspirado en el diseño y la esté
 [ytm-rs](https://github.com/grapedjuice/ytm-rs). No es un port del código Rust ni un WebView:
 la interfaz está escrita en Kotlin + Jetpack Compose y la música se reproduce con Media3/ExoPlayer.
 
+## Descarga
+
+Puedes descargar el archivo APK compilado de la aplicación directamente desde la sección de [Releases de GitHub](https://github.com/TU_USUARIO/TU_REPOSITORIO/releases/latest).
+
 ![Inicio](shots/31_final_cold_home.png)
 
 ## Funciones del MVP
