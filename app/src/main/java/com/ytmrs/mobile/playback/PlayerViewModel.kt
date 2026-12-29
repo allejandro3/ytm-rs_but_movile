@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.playback
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import android.content.ComponentName
 import android.net.Uri
@@ -149,15 +151,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private fun playbackErrorMessage(error: PlaybackException): String {
         val causes = generateSequence(error as Throwable?) { it.cause }
         if (causes.any { it is UnknownHostException }) {
-            return "Offline: only downloaded songs can play."
+            return str(R.string.offline_only_downloaded_songs_can_play)
         }
         val messages = causes
             .mapNotNull { it.message?.takeIf { message -> message.isNotBlank() } }
             .toList()
         val friendly = messages.lastOrNull { message ->
-            FRIENDLY_ERROR_WORDS.any { message.contains(it, ignoreCase = true) }
+            FRIENDLY_ERRORS.any { message.contains(str(it)) }
         }
-        return friendly ?: messages.lastOrNull() ?: "Could not play this song"
+        return friendly ?: messages.lastOrNull() ?: str(R.string.could_not_play_this_song)
     }
 
     init {
@@ -300,7 +302,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             player.play()
             library.addRecent(track)
         }
-        announceQueueEdit("Will play next", canUndo = false)
+        announceQueueEdit(str(R.string.will_play_next), canUndo = false)
     }
 
     /** Adds [track] at the end of the queue. With nothing playing it starts now. */
@@ -314,7 +316,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             player.play()
             library.addRecent(track)
         }
-        announceQueueEdit("Added to the queue", canUndo = false)
+        announceQueueEdit(str(R.string.added_to_the_queue), canUndo = false)
     }
 
     /**
@@ -327,7 +329,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (index == player.currentMediaItemIndex) return
         val before = queueSnapshot()
         player.removeMediaItem(index)
-        announceQueueEdit("Removed from the queue", before, canUndo = true)
+        announceQueueEdit(str(R.string.removed_from_the_queue), before, canUndo = true)
     }
 
     /** Keeps only the song playing: what already played and what was to come goes. */
@@ -347,7 +349,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 if (player.mediaItemCount > 1) player.removeMediaItems(1, player.mediaItemCount)
             }
         }
-        announceQueueEdit("Queue cleared", before, canUndo = true)
+        announceQueueEdit(str(R.string.queue_cleared), before, canUndo = true)
     }
 
     /**
@@ -433,7 +435,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             val current = player.currentMediaItemIndex
             if (current > 0) player.removeMediaItems(0, current)
             if (player.mediaItemCount > 1) player.removeMediaItems(1, player.mediaItemCount)
-            announceQueueEdit("Queue cleared", before, canUndo = true)
+            announceQueueEdit(str(R.string.queue_cleared), before, canUndo = true)
         } else {
             player.setMediaItems(listOf(track.toMediaItem()), 0, 0L)
             player.prepare()
@@ -623,7 +625,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         if (track.isLive) {
-            _lyrics.value = LyricsUiState.Unavailable("Live streams have no lyrics.")
+            _lyrics.value = LyricsUiState.Unavailable(str(R.string.live_streams_have_no_lyrics))
             return
         }
         _lyrics.value = LyricsUiState.Loading
@@ -634,9 +636,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             _lyrics.value = when (result) {
                 is LyricsResult.Found -> LyricsUiState.Ready(result.lyrics)
                 LyricsResult.None ->
-                    LyricsUiState.Unavailable("We couldn't find the lyrics for this song.")
+                    LyricsUiState.Unavailable(str(R.string.we_couldn_t_find_the_lyrics_for_this_son))
                 LyricsResult.Failed -> LyricsUiState.Unavailable(
-                    "Could not search for the lyrics. Check your connection and try again.",
+                    str(R.string.could_not_search_for_the_lyrics_check_yo),
                 )
             }
         }
@@ -669,15 +671,20 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private companion object {
-        val FRIENDLY_ERROR_WORDS = listOf(
-            "age-restricted",
-            "available on YouTube Music",
-            "available in your country",
-            "this live stream",
-            "sign in in Settings",
-            "requires you to sign in",
-            "playable audio",
-            "video is private",
+        /** The messages written for the user, preferred over what the libraries say. */
+        val FRIENDLY_ERRORS = listOf(
+            R.string.age_restricted_content_sign_in_in_settin,
+            R.string.this_song_is_age_restricted_and_youtube,
+            R.string.this_video_is_private_and_can_t_be_playe,
+            R.string.this_video_is_not_available_in_your_coun,
+            R.string.this_video_is_no_longer_available_on_you,
+            R.string.this_live_stream_can_t_be_played_right_n,
+            R.string.this_live_stream_has_ended_or_can_t_be_p,
+            R.string.this_song_has_no_playable_audio,
+            R.string.youtube_requires_you_to_sign_in_to_liste,
+            R.string.youtube_does_not_provide_this_song_witho,
+            R.string.youtube_has_temporarily_limited_playback_2,
+            R.string.youtube_has_temporarily_limited_playback,
         )
     }
 }
@@ -713,7 +720,7 @@ fun MediaItem.toTrack(): Track? {
     val durationMs = metadata.durationMs ?: C.TIME_UNSET
     return Track(
         id = mediaId,
-        title = metadata.title?.toString().orEmpty().ifBlank { "Unknown song" },
+        title = metadata.title?.toString().orEmpty().ifBlank { str(R.string.unknown_song) },
         artist = metadata.artist?.toString().orEmpty().ifBlank { "YouTube Music" },
         thumbnail = metadata.artworkUri?.toString(),
         durationSeconds = if (durationMs != C.TIME_UNSET && durationMs > 0) {

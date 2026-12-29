@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.components
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.widget.Toast
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
@@ -110,14 +112,14 @@ fun TrackQueueMenu(
         ) {
             Icon(
                 Icons.Rounded.MoreVert,
-                contentDescription = "Options for ${track.title}",
+                contentDescription = str(R.string.options_for, track.title),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(if (isLiked) "Remove from Liked" else "Like") },
+                text = { Text(if (isLiked) str(R.string.remove_from_liked) else str(R.string.like)) },
                 leadingIcon = {
                     Icon(
                         if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -133,7 +135,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text(if (isDisliked) "Remove dislike" else "Dislike") },
+                text = { Text(if (isDisliked) str(R.string.remove_dislike) else str(R.string.dislike)) },
                 leadingIcon = {
                     Icon(
                         if (isDisliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
@@ -150,9 +152,9 @@ fun TrackQueueMenu(
                 text = {
                     Text(
                         when {
-                            isDownloading -> "Cancel download"
-                            isDownloaded -> "Delete download"
-                            else -> "Download"
+                            isDownloading -> str(R.string.cancel_download)
+                            isDownloaded -> str(R.string.delete_download)
+                            else -> str(R.string.download)
                         }
                     )
                 },
@@ -177,7 +179,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Play next") },
+                text = { Text(str(R.string.play_next)) },
                 leadingIcon = { Icon(Icons.Rounded.Queue, contentDescription = null) },
                 onClick = {
                     open = false
@@ -185,7 +187,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Add to queue") },
+                text = { Text(str(R.string.add_to_queue)) },
                 leadingIcon = { Icon(Icons.Rounded.QueueMusic, contentDescription = null) },
                 onClick = {
                     open = false
@@ -193,7 +195,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Start radio") },
+                text = { Text(str(R.string.start_radio)) },
                 leadingIcon = { Icon(Icons.Rounded.Radio, contentDescription = null) },
                 onClick = {
                     open = false
@@ -201,7 +203,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Add to a playlist") },
+                text = { Text(str(R.string.add_to_a_playlist)) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null) },
                 onClick = {
                     open = false
@@ -209,16 +211,16 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Copy YouTube link") },
+                text = { Text(str(R.string.copy_youtube_link)) },
                 leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                 onClick = {
                     open = false
                     clipboardManager.setText(AnnotatedString(songUrl))
-                    Toast.makeText(context, "Link copied to clipboard", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, str(R.string.link_copied_to_clipboard), Toast.LENGTH_SHORT).show()
                 },
             )
             DropdownMenuItem(
-                text = { Text("Export to Music") },
+                text = { Text(str(R.string.export_to_music)) },
                 leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
                 onClick = {
                     open = false
@@ -267,7 +269,7 @@ fun QueueDragHandle(
     ) {
         Icon(
             Icons.Rounded.DragIndicator,
-            contentDescription = "Long-press to reorder",
+            contentDescription = str(R.string.long_press_to_reorder),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
@@ -301,14 +303,14 @@ fun QueueRowMenu(
         ) {
             Icon(
                 Icons.Rounded.MoreVert,
-                contentDescription = "Queue options",
+                contentDescription = str(R.string.queue_options),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Play next") },
+                text = { Text(str(R.string.play_next)) },
                 leadingIcon = { Icon(Icons.Rounded.Queue, contentDescription = null) },
                 onClick = {
                     open = false
@@ -316,7 +318,7 @@ fun QueueRowMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Move up") },
+                text = { Text(str(R.string.move_up)) },
                 leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
                 enabled = canMoveUp,
                 onClick = {
@@ -325,7 +327,7 @@ fun QueueRowMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Move down") },
+                text = { Text(str(R.string.move_down)) },
                 leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
                 enabled = canMoveDown,
                 onClick = {
@@ -342,18 +344,18 @@ fun QueueRowMenu(
                     }
                 }
                 DropdownMenuItem(
-                    text = { Text("Copy YouTube link") },
+                    text = { Text(str(R.string.copy_youtube_link)) },
                     leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                     onClick = {
                         open = false
                         clipboardManager.setText(AnnotatedString(songUrl))
-                        Toast.makeText(context, "Link copied to clipboard", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, str(R.string.link_copied_to_clipboard), Toast.LENGTH_SHORT).show()
                     },
                 )
             }
             if (!isCurrent) {
                 DropdownMenuItem(
-                    text = { Text("Remove from queue") },
+                    text = { Text(str(R.string.remove_from_queue)) },
                     leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
                     onClick = {
                         open = false

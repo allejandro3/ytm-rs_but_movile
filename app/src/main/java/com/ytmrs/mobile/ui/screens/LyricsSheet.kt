@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +81,7 @@ private fun LoadingLyrics() {
             CircularProgressIndicator()
             Spacer(Modifier.height(12.dp))
             Text(
-                "Searching for lyrics…",
+                str(R.string.searching_for_lyrics),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -115,7 +117,7 @@ private fun UnavailableLyrics(
         )
         if (canRetry) {
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onRetry) { Text("Retry") }
+            Button(onClick = onRetry) { Text(str(R.string.retry)) }
         }
     }
 }
@@ -153,7 +155,7 @@ private fun ReadyLyrics(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "Instrumental",
+                    str(R.string.instrumental),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

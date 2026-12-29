@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,7 +83,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
                         _state.update {
                             it.copy(
                                 loading = false,
-                                error = error.message ?: "Search failed. Check your connection.",
+                                error = error.message ?: str(R.string.search_failed_check_your_connection),
                             )
                         }
                     }

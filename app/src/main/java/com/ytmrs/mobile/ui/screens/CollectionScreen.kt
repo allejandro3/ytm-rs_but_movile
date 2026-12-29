@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -100,12 +102,12 @@ fun CollectionScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = str(R.string.back))
             }
             Text(
                 text = when {
-                    state.editable -> "My playlist"
-                    detail?.type == CollectionType.ALBUM -> "Album"
+                    state.editable -> str(R.string.my_playlist)
+                    detail?.type == CollectionType.ALBUM -> str(R.string.album_2)
                     detail?.type == CollectionType.MIX -> "Mix"
                     else -> "Playlist"
                 },
@@ -138,10 +140,10 @@ fun CollectionScreen(
                                 else -> Icons.Rounded.Download
                             },
                             contentDescription = when {
-                                downloading > 0 -> "Cancel downloads"
-                                downloaded == downloadable.size -> "Delete downloads"
-                                downloaded > 0 -> "Download the missing songs"
-                                else -> "Download for offline listening"
+                                downloading > 0 -> str(R.string.cancel_downloads)
+                                downloaded == downloadable.size -> str(R.string.delete_downloads)
+                                downloaded > 0 -> str(R.string.download_the_missing_songs)
+                                else -> str(R.string.download_for_offline_listening)
                             },
                             tint = when {
                                 downloading > 0 -> MaterialTheme.colorScheme.error
@@ -155,14 +157,14 @@ fun CollectionScreen(
                     IconButton(onClick = { renaming = true }) {
                         Icon(
                             Icons.Rounded.Edit,
-                            contentDescription = "Edit playlist",
+                            contentDescription = str(R.string.edit_playlist),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { confirmingDelete = true }) {
                         Icon(
                             Icons.Rounded.Delete,
-                            contentDescription = "Delete playlist",
+                            contentDescription = str(R.string.delete_playlist_2),
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -170,7 +172,7 @@ fun CollectionScreen(
                     IconButton(onClick = viewModel::toggleSave) {
                         Icon(
                             if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                            contentDescription = if (isSaved) "Remove from library" else "Save",
+                            contentDescription = if (isSaved) str(R.string.remove_from_library) else str(R.string.save),
                             tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -184,12 +186,12 @@ fun CollectionScreen(
                 var name by remember(detail.title) { mutableStateOf(detail.title) }
                 AlertDialog(
                     onDismissRequest = { renaming = false },
-                    title = { Text("Edit playlist") },
+                    title = { Text(str(R.string.edit_playlist)) },
                     text = {
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Playlist name") },
+                            label = { Text(str(R.string.playlist_name)) },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                         )
@@ -201,25 +203,24 @@ fun CollectionScreen(
                                 renaming = false
                             },
                             enabled = name.isNotBlank(),
-                        ) { Text("Save") }
+                        ) { Text(str(R.string.save)) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { renaming = false }) { Text("Cancel") }
+                        TextButton(onClick = { renaming = false }) { Text(str(R.string.cancel)) }
                     },
                 )
             }
             if (confirmingDelete) {
                 AlertDialog(
                     onDismissRequest = { confirmingDelete = false },
-                    title = { Text("Delete playlist?") },
+                    title = { Text(str(R.string.delete_playlist)) },
                     text = {
                         Text(
                             "\"${detail?.title.orEmpty()}\" " + when {
                                 state.localId == null ->
-                                    "will be deleted from your YouTube Music account. This can't be undone."
-                                state.mirrored -> "will be deleted from this phone. It will also be " +
-                                    "deleted from your YouTube Music account."
-                                else -> "will be deleted from this phone."
+                                    str(R.string.will_be_deleted_from_your_youtube_music)
+                                state.mirrored -> str(R.string.will_be_deleted_from_this_phone_it_will)
+                                else -> str(R.string.will_be_deleted_from_this_phone)
                             },
                         )
                     },
@@ -229,10 +230,10 @@ fun CollectionScreen(
                                 confirmingDelete = false
                                 onDelete()
                             },
-                        ) { Text("Delete") }
+                        ) { Text(str(R.string.delete)) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") }
+                        TextButton(onClick = { confirmingDelete = false }) { Text(str(R.string.cancel)) }
                     },
                 )
             }
@@ -249,7 +250,7 @@ fun CollectionScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = state.error ?: "Error loading the playlist.",
+                        text = state.error ?: str(R.string.error_loading_the_playlist),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
                     )
@@ -264,10 +265,10 @@ fun CollectionScreen(
                                 onBack()
                             },
                         ) {
-                            Text("Remove from library")
+                            Text(str(R.string.remove_from_library))
                         }
                         OutlinedButton(onClick = onBack) {
-                            Text("Back")
+                            Text(str(R.string.back))
                         }
                     }
                 }
@@ -321,14 +322,14 @@ fun CollectionScreen(
                             Button(onClick = { onPlay(detail.tracks, 0) }) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Play")
+                                Text(str(R.string.play))
                             }
                             OutlinedButton(
                                 onClick = { onPlay(detail.tracks.shuffled(), 0) },
                             ) {
                                 Icon(Icons.Rounded.Shuffle, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Shuffle")
+                                Text(str(R.string.shuffle))
                             }
                         }
                         Spacer(Modifier.height(12.dp))
@@ -357,7 +358,7 @@ fun CollectionScreen(
                                         IconButton(onClick = { viewModel.moveTrack(index, index - 1) }) {
                                             Icon(
                                                 Icons.Rounded.ArrowUpward,
-                                                contentDescription = "Move up",
+                                                contentDescription = str(R.string.move_up_2),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -367,7 +368,7 @@ fun CollectionScreen(
                                         IconButton(onClick = { viewModel.moveTrack(index, index + 1) }) {
                                             Icon(
                                                 Icons.Rounded.ArrowDownward,
-                                                contentDescription = "Move down",
+                                                contentDescription = str(R.string.move_down_2),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -376,7 +377,7 @@ fun CollectionScreen(
                                     IconButton(onClick = { onRemoveSong(index) }) {
                                         Icon(
                                             Icons.Rounded.Close,
-                                            contentDescription = "Remove from playlist",
+                                            contentDescription = str(R.string.remove_from_playlist),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }

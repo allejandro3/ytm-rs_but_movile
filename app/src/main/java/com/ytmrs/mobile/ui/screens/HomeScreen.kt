@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -65,9 +67,9 @@ fun HomeScreen(
     val guest by viewModel.guest.collectAsStateWithLifecycle()
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val greeting = when (hour) {
-        in 5..11 -> "Good morning"
-        in 12..18 -> "Good afternoon"
-        else -> "Good evening"
+        in 5..11 -> str(R.string.good_morning)
+        in 12..18 -> str(R.string.good_afternoon)
+        else -> str(R.string.good_evening)
     }
 
     LazyColumn(
@@ -92,10 +94,10 @@ fun HomeScreen(
                     )
                 }
                 IconButton(onClick = { viewModel.refresh(force = true) }) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
+                    Icon(Icons.Rounded.Refresh, contentDescription = str(R.string.refresh))
                 }
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                    Icon(Icons.Rounded.Settings, contentDescription = str(R.string.settings))
                 }
             }
         }
@@ -120,7 +122,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Search songs, artists or playlists",
+                        text = str(R.string.search_songs_artists_or_playlists),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -145,16 +147,16 @@ fun HomeScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "Your personalized home",
+                                str(R.string.your_personalized_home),
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Text(
-                                "Sign in to see recommendations based on what you listen to.",
+                                str(R.string.sign_in_to_see_recommendations_based_on),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = onLogin) { Text("Sign in") }
+                        TextButton(onClick = onLogin) { Text(str(R.string.sign_in_2)) }
                     }
                 }
             }
@@ -168,11 +170,11 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf(
-                    "For you" to "mix for you",
+                    str(R.string.for_you) to str(R.string.mix_for_you),
                     "Chill" to "chill music",
-                    "Party" to "party hits",
-                    "Focus" to "lofi study beats",
-                    "Sleep" to "sleep music",
+                    str(R.string.party) to "party hits",
+                    str(R.string.focus) to "lofi study beats",
+                    str(R.string.sleep) to "sleep music",
                     "Workout" to "workout music",
                 ).forEach { (label, query) ->
                     SuggestionChip(
@@ -186,7 +188,7 @@ fun HomeScreen(
         if (recent.isNotEmpty()) {
             val recentTracks = recent.take(12)
             item {
-                SectionHeader(title = "Recently played")
+                SectionHeader(title = str(R.string.recently_played))
             }
             item {
                 LazyRow(
@@ -215,7 +217,7 @@ fun HomeScreen(
                 }
                 SectionHeader(
                     title = section.title,
-                    actionLabel = if (action != null) "See all" else null,
+                    actionLabel = if (action != null) str(R.string.see_all) else null,
                     onAction = action,
                 )
             }
@@ -252,15 +254,15 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Could not load this row.",
+                            text = str(R.string.could_not_load_this_row),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { viewModel.refresh(force = true) }) { Text("Retry") }
+                        TextButton(onClick = { viewModel.refresh(force = true) }) { Text(str(R.string.retry)) }
                     }
                     else -> Text(
-                        text = "No results for now.",
+                        text = str(R.string.no_results_for_now),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp),

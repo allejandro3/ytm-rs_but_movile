@@ -1,5 +1,6 @@
 package com.ytmrs.mobile.playback
 
+import com.ytmrs.mobile.str
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -152,12 +153,12 @@ class DownloadService : Service() {
         activeTitle: String?,
     ): android.app.Notification {
         val text = buildString {
-            if (activeTitle != null) append(activeTitle) else append("Preparing…")
-            if (total > 1) append(" · $done of $total")
+            if (activeTitle != null) append(activeTitle) else append(str(R.string.preparing))
+            if (total > 1) append(str(R.string.of, done, total))
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_download)
-            .setContentTitle("Downloading music")
+            .setContentTitle(str(R.string.downloading_music))
             .setContentText(text)
             .setProgress(100, percent.coerceIn(0, 100), percent < 0)
             .setOngoing(true)
@@ -167,7 +168,7 @@ class DownloadService : Service() {
             .addAction(
                 NotificationCompat.Action.Builder(
                     R.drawable.ic_stat_download,
-                    "Cancel",
+                    str(R.string.cancel),
                     cancelIntent(),
                 ).build(),
             )
@@ -227,10 +228,10 @@ class DownloadService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Downloads",
+            str(R.string.downloads),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Progress of the songs being downloaded for offline listening"
+            description = str(R.string.progress_of_the_songs_being_downloaded_f)
             setShowBadge(false)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }

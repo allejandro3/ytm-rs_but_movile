@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.components
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -202,7 +204,7 @@ fun CollectionCard(
             ) {
                 Text(
                     text = when (collection.type) {
-                        CollectionType.ALBUM -> "ALBUM"
+                        CollectionType.ALBUM -> str(R.string.album)
                         CollectionType.MIX -> "MIX"
                         CollectionType.PLAYLIST -> "PLAYLIST"
                     },
@@ -251,7 +253,7 @@ fun SectionHeader(
         )
         if (onAction != null) {
             TextButton(onClick = onAction) {
-                Text(actionLabel ?: "See all")
+                Text(actionLabel ?: str(R.string.see_all))
             }
         }
     }
@@ -324,7 +326,7 @@ fun ErrorState(
         Button(onClick = onRetry) {
             Icon(Icons.Rounded.Refresh, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Retry")
+            Text(str(R.string.retry))
         }
     }
 }
@@ -388,14 +390,14 @@ fun MiniPlayer(
                 IconButton(onClick = onToggle) {
                     Icon(
                         if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        contentDescription = if (state.isPlaying) str(R.string.pause) else str(R.string.play),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 IconButton(onClick = onNext) {
                     Icon(
                         Icons.Rounded.SkipNext,
-                        contentDescription = "Next",
+                        contentDescription = str(R.string.next),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,23 +26,21 @@ fun PlaybackSettings(prefs: Prefs, signedIn: Boolean) {
     val reportHistory by prefs.reportHistory.collectAsStateWithLifecycle()
 
     SwitchRow(
-        title = "Skip silence",
-        subtitle = "Skips silent parts within and at the end of songs.",
+        title = str(R.string.skip_silence),
+        subtitle = str(R.string.skips_silent_parts_within_and_at_the_end),
         checked = skipSilence,
         onChange = prefs::setSkipSilence,
     )
     SwitchRow(
-        title = "Skip non-music parts",
-        subtitle = "In music videos, skips talking, skits and sponsorships as " +
-            "marked by the SponsorBlock community. It isn't told which song is playing.",
+        title = str(R.string.skip_non_music_parts),
+        subtitle = str(R.string.in_music_videos_skips_talking_skits_and),
         checked = sponsorBlock,
         onChange = prefs::setSponsorBlock,
     )
     if (signedIn) {
         SwitchRow(
-            title = "Save to your YouTube history",
-            subtitle = "What you listen to here will appear in your account history and count " +
-                "towards its recommendations.",
+            title = str(R.string.save_to_your_youtube_history),
+            subtitle = str(R.string.what_you_listen_to_here_will_appear_in_y),
             checked = reportHistory,
             onChange = prefs::setReportHistory,
         )

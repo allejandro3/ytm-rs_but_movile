@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +46,7 @@ class AccountViewModel(application: Application) : AndroidViewModel(application)
     fun loadChannels() {
         if (_ui.value.loading) return
         if (!session.signedIn) {
-            _ui.value = ChannelsUi(authUser = session.authUser, error = "Not signed in.")
+            _ui.value = ChannelsUi(authUser = session.authUser, error = str(R.string.not_signed_in))
             return
         }
         _ui.update {
@@ -64,7 +66,7 @@ class AccountViewModel(application: Application) : AndroidViewModel(application)
                     channels = channels,
                     loading = false,
                     error = if (channels.isEmpty()) {
-                        "Google did not return any channel. Check your connection and retry."
+                        str(R.string.google_did_not_return_any_channel_check)
                     } else {
                         null
                     },

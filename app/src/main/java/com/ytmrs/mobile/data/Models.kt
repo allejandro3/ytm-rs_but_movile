@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.data
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
@@ -128,16 +130,16 @@ data class ArtistDetail(
 fun formatSubscriberCount(count: Long): String? {
     if (count <= 0) return null
     return when {
-        count >= 1_000_000 -> "${englishDecimal(count / 1_000_000.0)}M subscribers"
-        count >= 1_000 -> "${englishDecimal(count / 1_000.0)}K subscribers"
-        count == 1L -> "1 subscriber"
-        else -> "$count subscribers"
+        count >= 1_000_000 -> str(R.string.m_subscribers, compactDecimal(count / 1_000_000.0))
+        count >= 1_000 -> str(R.string.k_subscribers, compactDecimal(count / 1_000.0))
+        count == 1L -> str(R.string.n_1_subscriber)
+        else -> str(R.string.subscribers, count)
     }
 }
 
-/** English decimal point, no matter which locale the phone is in. */
-private fun englishDecimal(value: Double): String =
-    String.format(java.util.Locale.US, "%.1f", value)
+/** The decimal mark of the language the app is shown in. */
+private fun compactDecimal(value: Double): String =
+    String.format(java.util.Locale.forLanguageTag(str(R.string.language_tag)), "%.1f", value)
 
 sealed interface SearchResult {
     data class Song(val track: Track) : SearchResult
@@ -152,7 +154,7 @@ sealed interface SearchResult {
 enum class SearchKind { ALL, SONGS, COLLECTIONS, ARTISTS }
 
 fun songCountLabel(count: Int): String =
-    if (count == 1) "1 song" else "$count songs"
+    if (count == 1) str(R.string.one_song) else str(R.string.song_count, count)
 
 fun formatDuration(totalSeconds: Long): String {
     if (totalSeconds <= 0) return ""

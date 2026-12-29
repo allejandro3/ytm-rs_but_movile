@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.data
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -85,7 +87,7 @@ class LibrarySync(
 
             _syncedAt.value = System.currentTimeMillis()
             if (accountLikes.isNullOrEmpty() && accountPlaylists.isEmpty() && accountHistory.isEmpty()) {
-                _error.value = "The account library could not be read."
+                _error.value = str(R.string.the_account_library_could_not_be_read)
                 return false
             }
             return true
@@ -152,7 +154,7 @@ class LibrarySync(
             library.settlePending(change)
         } else {
             library.addPending(change)
-            _error.value = "The account has not confirmed the change; it will be retried on the next sync."
+            _error.value = str(R.string.the_account_has_not_confirmed_the_change)
         }
     }
 
@@ -174,7 +176,7 @@ class LibrarySync(
         val op = PendingLibraryOp(playlistId, playlistOp(saved))
         if (ok) library.removePending(op) else {
             library.addPending(op)
-            _error.value = "The account has not confirmed the change; it will be retried on the next sync."
+            _error.value = str(R.string.the_account_has_not_confirmed_the_change)
         }
     }
 
