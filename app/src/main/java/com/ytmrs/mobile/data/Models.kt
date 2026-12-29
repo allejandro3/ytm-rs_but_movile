@@ -28,7 +28,7 @@ data class Track(
     /** The channel of its artist, when the list said so, for opening the right page. */
     val artistId: String? = null,
 ) {
-    /** The artist's name alone: a row may carry "Artista • Álbum" or "Artista • 3 M de vistas". */
+    /** The artist's name alone: a row may carry "Artist • Album" or "Artist • 3M views". */
     val artistName: String
         get() = artist.substringBefore(" • ").trim()
 
@@ -128,16 +128,16 @@ data class ArtistDetail(
 fun formatSubscriberCount(count: Long): String? {
     if (count <= 0) return null
     return when {
-        count >= 1_000_000 -> "${spanishDecimal(count / 1_000_000.0)} M de suscriptores"
-        count >= 1_000 -> "${spanishDecimal(count / 1_000.0)} mil suscriptores"
-        count == 1L -> "1 suscriptor"
-        else -> "$count suscriptores"
+        count >= 1_000_000 -> "${englishDecimal(count / 1_000_000.0)}M subscribers"
+        count >= 1_000 -> "${englishDecimal(count / 1_000.0)}K subscribers"
+        count == 1L -> "1 subscriber"
+        else -> "$count subscribers"
     }
 }
 
-/** Spanish decimal comma, no matter which locale the phone is in. */
-private fun spanishDecimal(value: Double): String =
-    String.format(java.util.Locale.US, "%.1f", value).replace(".", ",")
+/** English decimal point, no matter which locale the phone is in. */
+private fun englishDecimal(value: Double): String =
+    String.format(java.util.Locale.US, "%.1f", value)
 
 sealed interface SearchResult {
     data class Song(val track: Track) : SearchResult
@@ -152,7 +152,7 @@ sealed interface SearchResult {
 enum class SearchKind { ALL, SONGS, COLLECTIONS, ARTISTS }
 
 fun songCountLabel(count: Int): String =
-    if (count == 1) "1 canción" else "$count canciones"
+    if (count == 1) "1 song" else "$count songs"
 
 fun formatDuration(totalSeconds: Long): String {
     if (totalSeconds <= 0) return ""

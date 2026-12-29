@@ -73,7 +73,7 @@ class YtmApp : Application() {
     private var sessionKeepAlive: Job? = null
 
     /**
-     * Cookies shared into the app (the Android share sheet's "Compartir con…" from a browser
+     * Cookies shared into the app (the Android share sheet's "Share with…" from a browser
      * extension). The UI takes it, opens the login screen with it filled in, and clears it.
      */
     private val _sharedCookieText = MutableStateFlow<String?>(null)

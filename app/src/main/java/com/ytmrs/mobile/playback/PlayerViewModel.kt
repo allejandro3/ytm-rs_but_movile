@@ -149,7 +149,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private fun playbackErrorMessage(error: PlaybackException): String {
         val causes = generateSequence(error as Throwable?) { it.cause }
         if (causes.any { it is UnknownHostException }) {
-            return "Sin conexión: solo suenan las canciones descargadas."
+            return "Offline: only downloaded songs can play."
         }
         val messages = causes
             .mapNotNull { it.message?.takeIf { message -> message.isNotBlank() } }
@@ -157,7 +157,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         val friendly = messages.lastOrNull { message ->
             FRIENDLY_ERROR_WORDS.any { message.contains(it, ignoreCase = true) }
         }
-        return friendly ?: messages.lastOrNull() ?: "No se pudo reproducir esta canción"
+        return friendly ?: messages.lastOrNull() ?: "Could not play this song"
     }
 
     init {
@@ -300,7 +300,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             player.play()
             library.addRecent(track)
         }
-        announceQueueEdit("Se reproducirá a continuación", canUndo = false)
+        announceQueueEdit("Will play next", canUndo = false)
     }
 
     /** Adds [track] at the end of the queue. With nothing playing it starts now. */
@@ -314,7 +314,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             player.play()
             library.addRecent(track)
         }
-        announceQueueEdit("Añadido a la cola", canUndo = false)
+        announceQueueEdit("Added to the queue", canUndo = false)
     }
 
     /**
@@ -327,7 +327,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (index == player.currentMediaItemIndex) return
         val before = queueSnapshot()
         player.removeMediaItem(index)
-        announceQueueEdit("Quitado de la cola", before, canUndo = true)
+        announceQueueEdit("Removed from the queue", before, canUndo = true)
     }
 
     /** Keeps only the song playing: what already played and what was to come goes. */
@@ -347,7 +347,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 if (player.mediaItemCount > 1) player.removeMediaItems(1, player.mediaItemCount)
             }
         }
-        announceQueueEdit("Cola vaciada", before, canUndo = true)
+        announceQueueEdit("Queue cleared", before, canUndo = true)
     }
 
     /**
@@ -413,7 +413,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     // ---------------------------------------------------------------- radio and autoplay
 
-    /** Turns autoplay on and off. The queue sheet and Ajustes both show it. */
+    /** Turns autoplay on and off. The queue sheet and Settings both show it. */
     fun setAutoplay(value: Boolean) = prefs.setAutoplay(value)
 
     /**
@@ -433,7 +433,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             val current = player.currentMediaItemIndex
             if (current > 0) player.removeMediaItems(0, current)
             if (player.mediaItemCount > 1) player.removeMediaItems(1, player.mediaItemCount)
-            announceQueueEdit("Cola vaciada", before, canUndo = true)
+            announceQueueEdit("Queue cleared", before, canUndo = true)
         } else {
             player.setMediaItems(listOf(track.toMediaItem()), 0, 0L)
             player.prepare()
@@ -623,7 +623,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         if (track.isLive) {
-            _lyrics.value = LyricsUiState.Unavailable("Los directos no tienen letra.")
+            _lyrics.value = LyricsUiState.Unavailable("Live streams have no lyrics.")
             return
         }
         _lyrics.value = LyricsUiState.Loading
@@ -634,9 +634,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             _lyrics.value = when (result) {
                 is LyricsResult.Found -> LyricsUiState.Ready(result.lyrics)
                 LyricsResult.None ->
-                    LyricsUiState.Unavailable("No encontramos la letra de esta canción.")
+                    LyricsUiState.Unavailable("We couldn't find the lyrics for this song.")
                 LyricsResult.Failed -> LyricsUiState.Unavailable(
-                    "No se pudo buscar la letra. Comprueba la conexión y vuelve a intentarlo.",
+                    "Could not search for the lyrics. Check your connection and try again.",
                 )
             }
         }
@@ -670,12 +670,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     private companion object {
         val FRIENDLY_ERROR_WORDS = listOf(
-            "restricción",
-            "disponible",
-            "directo",
-            "inicia sesión",
-            "reproducible",
-            "privado",
+            "age-restricted",
+            "available on YouTube Music",
+            "available in your country",
+            "this live stream",
+            "sign in in Settings",
+            "requires you to sign in",
+            "playable audio",
+            "video is private",
         )
     }
 }
@@ -711,7 +713,7 @@ fun MediaItem.toTrack(): Track? {
     val durationMs = metadata.durationMs ?: C.TIME_UNSET
     return Track(
         id = mediaId,
-        title = metadata.title?.toString().orEmpty().ifBlank { "Canción desconocida" },
+        title = metadata.title?.toString().orEmpty().ifBlank { "Unknown song" },
         artist = metadata.artist?.toString().orEmpty().ifBlank { "YouTube Music" },
         thumbnail = metadata.artworkUri?.toString(),
         durationSeconds = if (durationMs != C.TIME_UNSET && durationMs > 0) {

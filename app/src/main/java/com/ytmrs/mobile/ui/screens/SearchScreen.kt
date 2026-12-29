@@ -118,12 +118,12 @@ fun SearchScreen(
         TextField(
             value = state.query,
             onValueChange = viewModel::onQueryChange,
-            placeholder = { Text("Busca en YouTube Music") },
+            placeholder = { Text("Search YouTube Music") },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
                     IconButton(onClick = viewModel::clear) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Borrar")
+                        Icon(Icons.Rounded.Close, contentDescription = "Clear")
                     }
                 }
             },
@@ -190,22 +190,22 @@ fun SearchScreen(
             FilterChip(
                 selected = state.kind == SearchKind.ALL,
                 onClick = { viewModel.setKind(SearchKind.ALL) },
-                label = { Text("Todo") },
+                label = { Text("All") },
             )
             FilterChip(
                 selected = state.kind == SearchKind.SONGS,
                 onClick = { viewModel.setKind(SearchKind.SONGS) },
-                label = { Text("Canciones") },
+                label = { Text("Songs") },
             )
             FilterChip(
                 selected = state.kind == SearchKind.ARTISTS,
                 onClick = { viewModel.setKind(SearchKind.ARTISTS) },
-                label = { Text("Artistas") },
+                label = { Text("Artists") },
             )
             FilterChip(
                 selected = state.kind == SearchKind.COLLECTIONS,
                 onClick = { viewModel.setKind(SearchKind.COLLECTIONS) },
-                label = { Text("Álbumes y playlists") },
+                label = { Text("Albums and playlists") },
             )
         }
 
@@ -223,8 +223,8 @@ fun SearchScreen(
             )
             state.results.isEmpty() -> EmptyState(
                 icon = Icons.Rounded.SearchOff,
-                title = "Sin resultados",
-                message = "Prueba con otro nombre de canción, artista o álbum.",
+                title = "No results",
+                message = "Try another song, artist or album name.",
                 modifier = Modifier.weight(1f),
             )
             else -> SearchResults(
@@ -252,8 +252,8 @@ private fun RecentSearches(
     if (searches.isEmpty()) {
         EmptyState(
             icon = Icons.Rounded.Search,
-            title = "Busca tu música",
-            message = "Encuentra canciones, álbumes, artistas y playlists de YouTube Music.",
+            title = "Find your music",
+            message = "Find songs, albums, artists and playlists from YouTube Music.",
             modifier = modifier,
         )
         return
@@ -261,7 +261,7 @@ private fun RecentSearches(
     LazyColumn(modifier, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
         item {
             Text(
-                "Búsquedas recientes",
+                "Recent searches",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
             )
@@ -342,7 +342,7 @@ private fun SearchResults(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            "Artista",
+                            "Artist",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -388,7 +388,7 @@ private fun CollectionRow(
                 buildString {
                     append(
                         when (collection.type) {
-                            CollectionType.ALBUM -> "Álbum"
+                            CollectionType.ALBUM -> "Album"
                             CollectionType.MIX -> "Mix"
                             CollectionType.PLAYLIST -> "Playlist"
                         },

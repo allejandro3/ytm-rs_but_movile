@@ -71,7 +71,7 @@ class SessionStore(
     fun saveCookies(raw: String) {
         sp.edit().putString(KEY_COOKIES, CryptoBox.encrypt(raw)).apply()
         _account.value = Account(
-            name = sp.getString(KEY_NAME, null).orEmpty().ifBlank { "Cuenta de Google" },
+            name = sp.getString(KEY_NAME, null).orEmpty().ifBlank { "Google account" },
             avatar = sp.getString(KEY_AVATAR, null),
         )
     }
@@ -103,7 +103,7 @@ class SessionStore(
             .apply()
         _account.value = Account(
             name = name?.takeIf { it.isNotBlank() } ?: storedName.orEmpty()
-                .ifBlank { "Cuenta de Google" },
+                .ifBlank { "Google account" },
             avatar = avatar ?: storedAvatar,
         )
     }
@@ -178,7 +178,7 @@ class SessionStore(
     private fun loadAccount(): Account? {
         if (cookies == null) return null
         return Account(
-            name = sp.getString(KEY_NAME, null).orEmpty().ifBlank { "Cuenta de Google" },
+            name = sp.getString(KEY_NAME, null).orEmpty().ifBlank { "Google account" },
             avatar = sp.getString(KEY_AVATAR, null),
         )
     }

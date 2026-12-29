@@ -79,7 +79,7 @@ private fun LoadingLyrics() {
             CircularProgressIndicator()
             Spacer(Modifier.height(12.dp))
             Text(
-                "Buscando la letra…",
+                "Searching for lyrics…",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -115,7 +115,7 @@ private fun UnavailableLyrics(
         )
         if (canRetry) {
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onRetry) { Text("Reintentar") }
+            Button(onClick = onRetry) { Text("Retry") }
         }
     }
 }
@@ -153,7 +153,7 @@ private fun ReadyLyrics(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "Canción instrumental",
+                    "Instrumental",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

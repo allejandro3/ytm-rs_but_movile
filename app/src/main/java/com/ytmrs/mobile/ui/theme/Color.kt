@@ -22,9 +22,9 @@ data class AccentOption(val name: String, val hex: String)
 
 val AccentOptions = listOf(
     AccentOption("Aeri", "#FF4E45"),
-    AccentOption("Atardecer", "#FF8A4C"),
-    AccentOption("Lila", "#C77DFF"),
-    AccentOption("Océano", "#4EA8FF"),
-    AccentOption("Menta", "#4ED8A0"),
-    AccentOption("Rosa", "#FF5C8A"),
+    AccentOption("Sunset", "#FF8A4C"),
+    AccentOption("Lilac", "#C77DFF"),
+    AccentOption("Ocean", "#4EA8FF"),
+    AccentOption("Mint", "#4ED8A0"),
+    AccentOption("Pink", "#FF5C8A"),
 )

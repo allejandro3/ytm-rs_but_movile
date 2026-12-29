@@ -110,14 +110,14 @@ fun TrackQueueMenu(
         ) {
             Icon(
                 Icons.Rounded.MoreVert,
-                contentDescription = "Opciones de ${track.title}",
+                contentDescription = "Options for ${track.title}",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(if (isLiked) "Quitar de Me gusta" else "Me gusta") },
+                text = { Text(if (isLiked) "Remove from Liked" else "Like") },
                 leadingIcon = {
                     Icon(
                         if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -133,7 +133,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text(if (isDisliked) "Quitar No me gusta" else "No me gusta") },
+                text = { Text(if (isDisliked) "Remove dislike" else "Dislike") },
                 leadingIcon = {
                     Icon(
                         if (isDisliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
@@ -150,9 +150,9 @@ fun TrackQueueMenu(
                 text = {
                     Text(
                         when {
-                            isDownloading -> "Cancelar descarga"
-                            isDownloaded -> "Eliminar descarga"
-                            else -> "Descargar"
+                            isDownloading -> "Cancel download"
+                            isDownloaded -> "Delete download"
+                            else -> "Download"
                         }
                     )
                 },
@@ -177,7 +177,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Reproducir a continuación") },
+                text = { Text("Play next") },
                 leadingIcon = { Icon(Icons.Rounded.Queue, contentDescription = null) },
                 onClick = {
                     open = false
@@ -185,7 +185,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Añadir a la cola") },
+                text = { Text("Add to queue") },
                 leadingIcon = { Icon(Icons.Rounded.QueueMusic, contentDescription = null) },
                 onClick = {
                     open = false
@@ -193,7 +193,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Empezar radio") },
+                text = { Text("Start radio") },
                 leadingIcon = { Icon(Icons.Rounded.Radio, contentDescription = null) },
                 onClick = {
                     open = false
@@ -201,7 +201,7 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Añadir a una playlist") },
+                text = { Text("Add to a playlist") },
                 leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null) },
                 onClick = {
                     open = false
@@ -209,16 +209,16 @@ fun TrackQueueMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Copiar enlace de YouTube") },
+                text = { Text("Copy YouTube link") },
                 leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                 onClick = {
                     open = false
                     clipboardManager.setText(AnnotatedString(songUrl))
-                    Toast.makeText(context, "Enlace copiado al portapapeles", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Link copied to clipboard", Toast.LENGTH_SHORT).show()
                 },
             )
             DropdownMenuItem(
-                text = { Text("Exportar a Música") },
+                text = { Text("Export to Music") },
                 leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
                 onClick = {
                     open = false
@@ -267,7 +267,7 @@ fun QueueDragHandle(
     ) {
         Icon(
             Icons.Rounded.DragIndicator,
-            contentDescription = "Mantén pulsado para reordenar",
+            contentDescription = "Long-press to reorder",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
@@ -301,14 +301,14 @@ fun QueueRowMenu(
         ) {
             Icon(
                 Icons.Rounded.MoreVert,
-                contentDescription = "Opciones de la cola",
+                contentDescription = "Queue options",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Reproducir a continuación") },
+                text = { Text("Play next") },
                 leadingIcon = { Icon(Icons.Rounded.Queue, contentDescription = null) },
                 onClick = {
                     open = false
@@ -316,7 +316,7 @@ fun QueueRowMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Subir") },
+                text = { Text("Move up") },
                 leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
                 enabled = canMoveUp,
                 onClick = {
@@ -325,7 +325,7 @@ fun QueueRowMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("Bajar") },
+                text = { Text("Move down") },
                 leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
                 enabled = canMoveDown,
                 onClick = {
@@ -342,18 +342,18 @@ fun QueueRowMenu(
                     }
                 }
                 DropdownMenuItem(
-                    text = { Text("Copiar enlace de YouTube") },
+                    text = { Text("Copy YouTube link") },
                     leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                     onClick = {
                         open = false
                         clipboardManager.setText(AnnotatedString(songUrl))
-                        Toast.makeText(context, "Enlace copiado al portapapeles", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Link copied to clipboard", Toast.LENGTH_SHORT).show()
                     },
                 )
             }
             if (!isCurrent) {
                 DropdownMenuItem(
-                    text = { Text("Quitar de la cola") },
+                    text = { Text("Remove from queue") },
                     leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
                     onClick = {
                         open = false

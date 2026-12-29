@@ -90,10 +90,10 @@ fun ArtistScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
             }
             Text(
-                text = "Artista",
+                text = "Artist",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
@@ -140,7 +140,7 @@ private fun ArtistContent(
         item { ArtistHeader(detail = detail, onPlay = onPlay) }
 
         if (detail.tracks.isNotEmpty()) {
-            item { SectionHeader(title = "Canciones populares") }
+            item { SectionHeader(title = "Popular songs") }
             items(detail.tracks, key = { "artist-track-${it.id}" }) { track ->
                 TrackRow(
                     track = track,
@@ -171,7 +171,7 @@ private fun ArtistContent(
         }
 
         if (detail.albums.isNotEmpty()) {
-            item { SectionHeader(title = "Álbumes") }
+            item { SectionHeader(title = "Albums") }
             item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp),
@@ -207,7 +207,7 @@ private fun ArtistContent(
         if (detail.tracks.isEmpty() && detail.albums.isEmpty() && detail.playlists.isEmpty()) {
             item {
                 Text(
-                    text = "No hay contenido disponible de este artista por ahora.",
+                    text = "There is no content available for this artist right now.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -273,7 +273,7 @@ private fun ArtistHeader(
                 Spacer(Modifier.width(5.dp))
                 Icon(
                     Icons.Rounded.Verified,
-                    contentDescription = "Verificado",
+                    contentDescription = "Verified",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
@@ -313,7 +313,7 @@ private fun ArtistHeader(
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Reproducir")
+                Text("Play")
             }
             OutlinedButton(
                 onClick = { onPlay(detail.tracks.shuffled(), 0) },
@@ -321,7 +321,7 @@ private fun ArtistHeader(
             ) {
                 Icon(Icons.Rounded.Shuffle, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Aleatorio")
+                Text("Shuffle")
             }
         }
         Spacer(Modifier.height(20.dp))

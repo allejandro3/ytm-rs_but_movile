@@ -43,7 +43,7 @@ fun DownloadButton(
     // Live streams are endless: there is no file to store, so the button becomes a badge.
     if (track.isLive) {
         Text(
-            text = "EN VIVO",
+            text = "LIVE",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = modifier.padding(horizontal = 8.dp),
@@ -86,7 +86,7 @@ fun DownloadButton(
                     }
                     Icon(
                         Icons.Rounded.Close,
-                        contentDescription = "Cancelar descarga",
+                        contentDescription = "Cancel download",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(11.dp),
                     )
@@ -94,19 +94,19 @@ fun DownloadButton(
             }
             failed -> Icon(
                 Icons.Rounded.ErrorOutline,
-                contentDescription = "Reintentar descarga",
+                contentDescription = "Retry download",
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(22.dp),
             )
             downloaded -> Icon(
                 Icons.Rounded.DownloadDone,
-                contentDescription = "Descargada: toca para eliminar",
+                contentDescription = "Downloaded: tap to delete",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(23.dp),
             )
             else -> Icon(
                 Icons.Rounded.Download,
-                contentDescription = "Descargar para escuchar sin conexión",
+                contentDescription = "Download for offline listening",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )

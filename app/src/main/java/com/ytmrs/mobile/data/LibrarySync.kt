@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
  * - A like, an un-like or saving a playlist is applied on the phone at once, so the UI never
  *   waits for the network; if there is a session the change is also sent, and if that fails it
  *   is remembered in [MusicRepository]'s pending list and sent again on the next sync.
- * - [sync] reads the account's Me gusta and its playlists and rewrites the phone's copy. First
+ * - [sync] reads the account's liked songs and its playlists and rewrites the phone's copy. First
  *   it sends the pending changes (the ones made signed out are among them), so a fresh account
  *   learns them and an un-like that failed before does not come back.
  *
@@ -85,7 +85,7 @@ class LibrarySync(
 
             _syncedAt.value = System.currentTimeMillis()
             if (accountLikes.isNullOrEmpty() && accountPlaylists.isEmpty() && accountHistory.isEmpty()) {
-                _error.value = "No se ha podido leer la biblioteca de la cuenta."
+                _error.value = "The account library could not be read."
                 return false
             }
             return true
@@ -127,7 +127,7 @@ class LibrarySync(
 
     /**
      * Marks [track] "No me gusta", or takes the mark back. As on YouTube a song is one thing or
-     * the other, so disliking a liked one takes it out of Me gusta.
+     * the other, so disliking a liked one takes it out of the liked songs.
      */
     suspend fun toggleDislike(track: Track) {
         val disliked = !library.isDisliked(track.id)
@@ -152,7 +152,7 @@ class LibrarySync(
             library.settlePending(change)
         } else {
             library.addPending(change)
-            _error.value = "La cuenta no ha confirmado el cambio; se reintentará al sincronizar."
+            _error.value = "The account has not confirmed the change; it will be retried on the next sync."
         }
     }
 
@@ -169,12 +169,12 @@ class LibrarySync(
             return
         }
         val ok = runCatching { repository.setPlaylistSaved(playlistId, saved) }
-            .onFailure { Log.d(LIBRARY_TAG, "Guardar playlist falló: ${it.message}") }
+            .onFailure { Log.d(LIBRARY_TAG, "Saving playlist failed: ${it.message}") }
             .getOrDefault(false)
         val op = PendingLibraryOp(playlistId, playlistOp(saved))
         if (ok) library.removePending(op) else {
             library.addPending(op)
-            _error.value = "La cuenta no ha confirmado el cambio; se reintentará al sincronizar."
+            _error.value = "The account has not confirmed the change; it will be retried on the next sync."
         }
     }
 

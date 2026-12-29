@@ -6,7 +6,7 @@ plugins {
 }
 
 // The key the published APKs are signed with. It is not in the repository: without the file
-// the release APK comes out unsigned (see "Publicar" in the README).
+// the release APK comes out unsigned (see "Publishing" in the README).
 val signingKey = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.isFile) file.inputStream().use { load(it) }

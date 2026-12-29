@@ -203,7 +203,7 @@ fun PlayerScreen(
                     IconButton(onClick = onClose) {
                         Icon(
                             Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = "Cerrar reproductor",
+                            contentDescription = "Close player",
                             modifier = Modifier.size(30.dp),
                         )
                     }
@@ -221,7 +221,7 @@ fun PlayerScreen(
                     IconButton(onClick = onToggleLyrics) {
                         Icon(
                             Icons.Rounded.Lyrics,
-                            contentDescription = if (lyricsVisible) "Ver portada" else "Letra",
+                            contentDescription = if (lyricsVisible) "Show cover" else "Lyrics",
                             tint = if (lyricsVisible) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -230,7 +230,7 @@ fun PlayerScreen(
                         )
                     }
                     IconButton(onClick = onOpenQueue) {
-                        Icon(Icons.Rounded.QueueMusic, contentDescription = "Cola")
+                        Icon(Icons.Rounded.QueueMusic, contentDescription = "Queue")
                     }
                 }
 
@@ -318,7 +318,7 @@ fun PlayerScreen(
                                     // "YouTube Music" stands for a song without a known artist.
                                     enabled = track.artistId != null ||
                                         track.artistName != "YouTube Music",
-                                    onClickLabel = "Ver artista",
+                                    onClickLabel = "View artist",
                                     onClick = { onOpenArtist(track) },
                                 )
                                 .padding(vertical = 4.dp),
@@ -339,27 +339,27 @@ fun PlayerScreen(
                     IconButton(
                         onClick = {
                             clipboardManager.setText(AnnotatedString(songUrl))
-                            Toast.makeText(context, "Enlace copiado al portapapeles", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Link copied to clipboard", Toast.LENGTH_SHORT).show()
                         },
                         modifier = button,
                     ) {
                         Icon(
                             Icons.Rounded.Share,
-                            contentDescription = "Copiar enlace de YouTube",
+                            contentDescription = "Copy YouTube link",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = onToggleDislike, modifier = button) {
                         Icon(
                             if (isDisliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
-                            contentDescription = if (isDisliked) "Quitar No me gusta" else "No me gusta",
+                            contentDescription = if (isDisliked) "Remove dislike" else "Dislike",
                             tint = if (isDisliked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = onToggleLike, modifier = button) {
                         Icon(
                             if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = "Me gusta",
+                            contentDescription = "Like",
                             tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -392,7 +392,7 @@ fun PlayerScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "EN VIVO · Transmitiendo ahora",
+                            "LIVE · Streaming now",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -444,14 +444,14 @@ fun PlayerScreen(
                     IconButton(onClick = onToggleShuffle) {
                         Icon(
                             Icons.Rounded.Shuffle,
-                            contentDescription = "Aleatorio",
+                            contentDescription = "Shuffle",
                             tint = if (state.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = onPrevious) {
                         Icon(
                             Icons.Rounded.SkipPrevious,
-                            contentDescription = "Anterior",
+                            contentDescription = "Previous",
                             modifier = Modifier.size(36.dp),
                         )
                     }
@@ -473,7 +473,7 @@ fun PlayerScreen(
                         } else {
                             Icon(
                                 if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (state.isPlaying) "Pausar" else "Reproducir",
+                                contentDescription = if (state.isPlaying) "Pause" else "Play",
                                 modifier = Modifier.size(38.dp),
                             )
                         }
@@ -481,7 +481,7 @@ fun PlayerScreen(
                     IconButton(onClick = onNext) {
                         Icon(
                             Icons.Rounded.SkipNext,
-                            contentDescription = "Siguiente",
+                            contentDescription = "Next",
                             modifier = Modifier.size(36.dp),
                         )
                     }
@@ -492,7 +492,7 @@ fun PlayerScreen(
                             } else {
                                 Icons.Rounded.Repeat
                             },
-                            contentDescription = "Repetir",
+                            contentDescription = "Repeat",
                             tint = if (state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -520,7 +520,7 @@ fun PlayerScreen(
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = onDismissError) { Text("Cerrar") }
+                            TextButton(onClick = onDismissError) { Text("Close") }
                         }
                     }
                 }
@@ -533,7 +533,7 @@ fun PlayerScreen(
                 ) {
                     Text(
                         text = if (state.queue.isNotEmpty()) {
-                            "${state.index + 1} de ${state.queue.size}"
+                            "${state.index + 1} of ${state.queue.size}"
                         } else {
                             ""
                         },
@@ -556,7 +556,7 @@ fun PlayerScreen(
                         onClear = onAbRepeatClear,
                     )
                     IconButton(onClick = onOpenQueue) {
-                        Icon(Icons.Rounded.QueueMusic, contentDescription = "Cola de reproducción")
+                        Icon(Icons.Rounded.QueueMusic, contentDescription = "Playback queue")
                     }
                 }
             }
@@ -656,7 +656,7 @@ fun QueueSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Cola de reproducción",
+                    "Playback queue",
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -664,7 +664,7 @@ fun QueueSheet(
                     IconButton(onClick = onClear) {
                         Icon(
                             Icons.Rounded.DeleteSweep,
-                            contentDescription = "Vaciar cola",
+                            contentDescription = "Clear queue",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -685,7 +685,7 @@ fun QueueSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Reproducir canciones similares automáticamente",
+                    text = "Automatically play similar songs",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -697,7 +697,7 @@ fun QueueSheet(
             }
             if (state.queue.isEmpty()) {
                 Text(
-                    text = "La cola está vacía",
+                    text = "The queue is empty",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),

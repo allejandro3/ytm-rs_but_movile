@@ -16,7 +16,7 @@ class Prefs(context: Context) {
 
     /**
      * Autoplay: the queue keeps playing similar songs after the last one, as YouTube Music
-     * does. On by default; the queue sheet and Ajustes can turn it off.
+     * does. On by default; the queue sheet and Settings can turn it off.
      */
     private val _autoplay = MutableStateFlow(sp.getBoolean("autoplay", true))
     val autoplay: StateFlow<Boolean> = _autoplay.asStateFlow()

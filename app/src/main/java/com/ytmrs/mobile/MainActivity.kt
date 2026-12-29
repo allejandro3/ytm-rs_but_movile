@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * What reaches the app from others: a YouTube Music link opened or shared, which opens
-     * its song or page, or the text of "Compartir con…" from a browser (Cookie-Editor's share
+     * its song or page, or the text of "Share with…" from a browser (Cookie-Editor's share
      * action, a note app), which goes to the login screen to fill the field and check the
      * cookies. Only text is accepted; the app asks nobody for access to the share itself.
      */

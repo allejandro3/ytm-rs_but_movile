@@ -85,7 +85,7 @@ class MusicRepository(
     /**
      * Real YouTube Music home feed; personalized when the user is signed in.
      *
-     * Every successful load is also written to [FeedCache], so the same Inicio is still there
+     * Every successful load is also written to [FeedCache], so the same Home is still there
      * after a restart and without a connection. When YouTube cannot be reached the stored feed
      * is returned instead of dropping the user into the generic fallback searches.
      *
@@ -105,9 +105,9 @@ class MusicRepository(
         // feed request carries one from the start instead of the second one. It swallows its
         // own failures: the echo inside InnerTube covers them.
         innerTube.ensureVisitorData()
-        val identity = if (session.signedIn) "cuenta" else "anónimo"
+        val identity = if (session.signedIn) "cuenta" else "anonymous"
         val feed = runCatching { innerTube.homeFeed() }
-            .onFailure { Log.d(TAG, "Inicio ($identity) falló: ${it.message}") }
+            .onFailure { Log.d(TAG, "Home ($identity) failed: ${it.message}") }
             .getOrDefault(emptyList())
         if (feed.isNotEmpty()) {
             // A newer request (another login or refresh) owns the caches now.
@@ -115,7 +115,7 @@ class MusicRepository(
                 homeCache = System.currentTimeMillis() to feed
                 feedCache.save(feed)
             }
-            Log.d(TAG, "Inicio ($identity) desde la red: ${feed.size} filas ${feed.map { it.title }}")
+            Log.d(TAG, "Home ($identity) from the network: ${feed.size} rows ${feed.map { it.title }}")
             return@withContext feed
         }
         val stored = feedCache.load()?.takeIf { it.isNotEmpty() }
@@ -124,10 +124,10 @@ class MusicRepository(
             if (requestId == feedRequestId) {
                 homeCache = System.currentTimeMillis() to stored
             }
-            Log.d(TAG, "Inicio desde el disco: ${stored.size} filas")
+            Log.d(TAG, "Home from disk: ${stored.size} rows")
             return@withContext stored
         }
-        Log.d(TAG, "Inicio vacío ($identity): sin red y sin copia guardada")
+        Log.d(TAG, "Empty Home ($identity): no network and no saved copy")
         emptyList()
     }
 
@@ -135,9 +135,9 @@ class MusicRepository(
     suspend fun likedSongs(): List<Track>? =
         withContext(Dispatchers.IO) {
             val songs = runCatching { innerTube.likedSongs() }
-                .onFailure { Log.d(LIBRARY_TAG, "Me gusta falló: ${it.message}") }
+                .onFailure { Log.d(LIBRARY_TAG, "Like failed: ${it.message}") }
                 .getOrNull()
-            Log.d(LIBRARY_TAG, "Me gusta de la cuenta: ${songs?.size ?: "sin respuesta"}")
+            Log.d(LIBRARY_TAG, "Account likes: ${songs?.size ?: "no response"}")
             songs
         }
 
@@ -148,9 +148,9 @@ class MusicRepository(
         withContext(Dispatchers.IO) {
             if (!session.signedIn) return@withContext emptyList()
             val songs = runCatching { innerTube.accountHistory(pages) }
-                .onFailure { Log.d(LIBRARY_TAG, "Historial de la cuenta falló: ${it.message}") }
+                .onFailure { Log.d(LIBRARY_TAG, "Account history failed: ${it.message}") }
                 .getOrNull().orEmpty()
-            Log.d(LIBRARY_TAG, "Historial de la cuenta: ${songs.size} canciones")
+            Log.d(LIBRARY_TAG, "Account history: ${songs.size} songs")
             songs
         }
 
@@ -162,18 +162,18 @@ class MusicRepository(
         coroutineScope {
             fun <T> ask(name: String, empty: T, block: () -> T) = async {
                 runCatching(block)
-                    .onFailure { Log.d(TAG, "Explorar, $name: ${it.message}") }
+                    .onFailure { Log.d(TAG, "Explore, $name: ${it.message}") }
                     .getOrDefault(empty)
             }
-            val albums = ask("álbumes", emptyList()) { innerTube.newAlbums() }
+            val albums = ask("albums", emptyList()) { innerTube.newAlbums() }
             val charts = ask("listas", emptyList<FeedSection>() to emptyList<SearchResult.Artist>()) {
                 innerTube.charts()
             }
-            val moods = ask("géneros", emptyList()) { innerTube.moods() }
+            val moods = ask("genres", emptyList()) { innerTube.moods() }
             val (lists, artists) = charts.await()
             ExploreFeed(albums.await(), lists, artists, moods.await()).also {
                 if (it.albums.isEmpty() && it.charts.isEmpty() && it.moods.isEmpty()) {
-                    throw IOException("No se pudo cargar Explorar.")
+                    throw IOException("Could not load Explore.")
                 }
             }
         }
@@ -200,7 +200,7 @@ class MusicRepository(
     /** Adds a song to the account's YouTube history. Never throws: it can only not be there. */
     suspend fun reportPlay(videoId: String): Boolean = withContext(Dispatchers.IO) {
         val ok = runCatching { innerTube.reportPlay(videoId) }.getOrDefault(false)
-        Log.d(LIBRARY_TAG, "Historial de YouTube, $videoId -> $ok")
+        Log.d(LIBRARY_TAG, "YouTube history, $videoId -> $ok")
         ok
     }
 
@@ -209,13 +209,13 @@ class MusicRepository(
         withContext(Dispatchers.IO) {
             if (!session.signedIn) return@withContext emptyList()
             val lists = runCatching { innerTube.savedPlaylists(pages) }
-                .onFailure { Log.d(LIBRARY_TAG, "Playlists de la cuenta fallaron: ${it.message}") }
+                .onFailure { Log.d(LIBRARY_TAG, "Account playlists failed: ${it.message}") }
                 .getOrNull().orEmpty()
-            Log.d(LIBRARY_TAG, "Playlists de la cuenta: ${lists.size}")
+            Log.d(LIBRARY_TAG, "Account playlists: ${lists.size}")
             lists
         }
 
-    /** Me gusta (o «ya no») on the account. True when YouTube confirmed the change. */
+    /** Like (or unlike) on the account. True when YouTube confirmed the change. */
     suspend fun setTrackLiked(videoId: String, liked: Boolean): Boolean =
         withContext(Dispatchers.IO) {
             runCatching { innerTube.setTrackLiked(videoId, liked) }.getOrDefault(false)
@@ -248,7 +248,7 @@ class MusicRepository(
         withContext(Dispatchers.IO) {
             if (!session.signedIn) return@withContext null
             val id = runCatching { innerTube.createPlaylist(title, videoIds) }.getOrNull()
-            Log.d(LIBRARY_TAG, "Playlist creada en la cuenta: ${id ?: "ninguna"}")
+            Log.d(LIBRARY_TAG, "Playlist created in the account: ${id ?: "none"}")
             id
         }
 
@@ -256,7 +256,7 @@ class MusicRepository(
     suspend fun addToRemotePlaylist(playlistId: String, videoIds: List<String>): Boolean =
         withContext(Dispatchers.IO) {
             val ok = runCatching { innerTube.addToPlaylist(playlistId, videoIds) }.getOrDefault(false)
-            Log.d(LIBRARY_TAG, "Añadir a la playlist $playlistId: ${videoIds.size} canciones -> $ok")
+            Log.d(LIBRARY_TAG, "Add to playlist $playlistId: ${videoIds.size} songs -> $ok")
             ok
         }
 
@@ -267,14 +267,14 @@ class MusicRepository(
     suspend fun removeFromRemotePlaylist(playlistId: String, items: List<Pair<String, String>>): Boolean =
         withContext(Dispatchers.IO) {
             val ok = runCatching { innerTube.removeFromPlaylist(playlistId, items) }.getOrDefault(false)
-            Log.d(LIBRARY_TAG, "Quitar de la playlist $playlistId: ${items.size} canciones -> $ok")
+            Log.d(LIBRARY_TAG, "Remove from playlist $playlistId: ${items.size} songs -> $ok")
             ok
         }
 
     suspend fun renameRemotePlaylist(playlistId: String, title: String): Boolean =
         withContext(Dispatchers.IO) {
             val ok = runCatching { innerTube.renamePlaylist(playlistId, title) }.getOrDefault(false)
-            Log.d(LIBRARY_TAG, "Renombrar la playlist $playlistId -> $ok")
+            Log.d(LIBRARY_TAG, "Rename playlist $playlistId -> $ok")
             ok
         }
 
@@ -288,7 +288,7 @@ class MusicRepository(
             // Without its entry id the place is unknown, and "to the end" would be wrong.
             if (before != null && before.setVideoId == null) return@withContext false
             val ok = innerTube.movePlaylistItem(playlistId, entry, before?.setVideoId)
-            Log.d(LIBRARY_TAG, "Mover en la playlist $playlistId ($entry) -> $ok")
+            Log.d(LIBRARY_TAG, "Move in playlist $playlistId ($entry) -> $ok")
             ok
         }
 
@@ -312,7 +312,7 @@ class MusicRepository(
     suspend fun deleteRemotePlaylist(playlistId: String): Boolean =
         withContext(Dispatchers.IO) {
             val ok = runCatching { innerTube.deletePlaylist(playlistId) }.getOrDefault(false)
-            Log.d(LIBRARY_TAG, "Borrar la playlist $playlistId -> $ok")
+            Log.d(LIBRARY_TAG, "Delete playlist $playlistId -> $ok")
             ok
         }
 
@@ -329,9 +329,9 @@ class MusicRepository(
     suspend fun radioOf(track: Track): List<Track> =
         withContext(Dispatchers.IO) {
             val songs = runCatching { innerTube.radio(track.id) }
-                .onFailure { Log.d(LIBRARY_TAG, "Radio de ${track.title} falló: ${it.message}") }
+                .onFailure { Log.d(LIBRARY_TAG, "Radio for ${track.title} failed: ${it.message}") }
                 .getOrNull().orEmpty()
-            Log.d(LIBRARY_TAG, "Radio de ${track.title}: ${songs.size} canciones")
+            Log.d(LIBRARY_TAG, "Radio for ${track.title}: ${songs.size} songs")
             songs
         }
 
@@ -345,7 +345,7 @@ class MusicRepository(
         runCatching { innerTube.account() }.getOrNull()?.also { account ->
             session.updateProfile(account.name, account.avatar)
         }.also {
-            Log.d(TAG, "Perfil de la cuenta en ${System.currentTimeMillis() - started} ms")
+            Log.d(TAG, "Account profile in ${System.currentTimeMillis() - started} ms")
         }
     }
 
@@ -514,7 +514,7 @@ class MusicRepository(
             (!id.startsWith("RD") || id.startsWith("RDCLAK"))
         ) {
             runCatching { innerTube.playlistPage(id) }
-                .onFailure { Log.d(LIBRARY_TAG, "Página de $id: ${it.message}") }
+                .onFailure { Log.d(LIBRARY_TAG, "Page of $id: ${it.message}") }
                 .getOrNull()
                 ?.takeIf { it.tracks.isNotEmpty() || it.editable }
                 ?.let { return@withContext it.copy(url = url) }
@@ -522,7 +522,7 @@ class MusicRepository(
         val info = runCatching { PlaylistInfo.getInfo(service, url) }.getOrElse { throwable ->
             val msg = throwable.message?.lowercase().orEmpty()
             if (msg.contains("not exist") || msg.contains("404") || msg.contains("unavailable") || msg.contains("not found") || msg.contains("could not get playlist")) {
-                throw IllegalStateException("Esta playlist ya no existe.")
+                throw IllegalStateException("This playlist no longer exists.")
             }
             throw throwable
         }
@@ -728,7 +728,7 @@ class MusicRepository(
         } catch (error: PlayerRefused) {
             error
         } catch (error: IOException) {
-            Log.d("YtmWebAudio", "$videoId visionOS falló: ${error.message}")
+            Log.d("YtmWebAudio", "$videoId visionOS failed: ${error.message}")
             null
         }
         if (visionError != null) {
@@ -738,7 +738,7 @@ class MusicRepository(
         // (and a live broadcast has nothing else).
         if (!aacOnly) {
             runCatching { innerTube.visionOsHlsStream(videoId) }
-                .onFailure { Log.d("YtmWebAudio", "$videoId HLS visionOS falló: ${it.message}") }
+                .onFailure { Log.d("YtmWebAudio", "$videoId visionOS HLS failed: ${it.message}") }
                 .getOrNull()?.let { return it }
         }
         // Nothing classified the failure: let the signed-in players and the extractor try,
@@ -770,7 +770,7 @@ class MusicRepository(
             }
             // Last, so the others don't wait for it: iOS Producer plays Made for Kids songs.
             runCatching { innerTube.iosProducerAudioStream(videoId) }
-                .onFailure { Log.d("YtmWebAudio", "$videoId iOS Producer falló: ${it.message}") }
+                .onFailure { Log.d("YtmWebAudio", "$videoId iOS Producer failed: ${it.message}") }
                 .getOrNull()?.let { return it }
             throw explainRefusal(error)
         }
@@ -795,13 +795,13 @@ class MusicRepository(
         }
         runCatching { accountPlayer() }
             .onFailure { error ->
-                Log.d("YtmWebAudio", "$videoId jugador de la cuenta falló: ${error.message}")
+                Log.d("YtmWebAudio", "$videoId account player failed: ${error.message}")
                 if (premium == true) lastError = error
             }
             .getOrNull()?.let { return it }
         if (!aacOnly && blocked) {
             runCatching { innerTube.safariHlsStream(videoId) }
-                .onFailure { Log.d("YtmWebAudio", "$videoId Safari HLS falló: ${it.message}") }
+                .onFailure { Log.d("YtmWebAudio", "$videoId Safari HLS failed: ${it.message}") }
                 .getOrNull()?.let { return it }
         }
         try {
@@ -821,19 +821,19 @@ class MusicRepository(
         if (premium == true) return webAudio(videoId, aacOnly)
         tvAudio(videoId, aacOnly)?.let { return it }
         return runCatching { newPipeAudio(videoId, aacOnly) }
-            .onFailure { logResolved(videoId, "extractor (reintento)", it) }
+            .onFailure { logResolved(videoId, "extractor (retry)", it) }
             .getOrNull()
     }
 
     private fun logResolved(videoId: String, source: String, error: Throwable) {
-        Log.d("YtmWebAudio", "$videoId $source falló: ${error.message}")
+        Log.d("YtmWebAudio", "$videoId $source failed: ${error.message}")
     }
 
     /** Best audio the signed web player offers this account, or null. Never throws. */
     private fun webAudio(videoId: String, aacOnly: Boolean): ResolvedAudio? {
         if (!session.signedIn) return null
         return runCatching { innerTube.webAudioStream(videoId, aacOnly) }
-            .onFailure { Log.d("YtmWebAudio", "$videoId web falló: ${it.message}") }
+            .onFailure { Log.d("YtmWebAudio", "$videoId web failed: ${it.message}") }
             .getOrNull()
             ?.also { Log.d("YtmWebAudio", "video=$videoId web ${it.source} mime=${it.mimeType}") }
     }
@@ -842,7 +842,7 @@ class MusicRepository(
     private fun tvAudio(videoId: String, aacOnly: Boolean): ResolvedAudio? {
         if (!session.signedIn) return null
         return runCatching { innerTube.tvAudioStream(videoId, aacOnly) }
-            .onFailure { Log.d("YtmWebAudio", "$videoId TV falló: ${it.message}") }
+            .onFailure { Log.d("YtmWebAudio", "$videoId TV failed: ${it.message}") }
             .getOrNull()
             ?.also { Log.d("YtmWebAudio", "video=$videoId TV ${it.source} mime=${it.mimeType}") }
     }
@@ -861,7 +861,7 @@ class MusicRepository(
         if (info.streamType == StreamType.LIVE_STREAM) {
             val hls = info.hlsUrl
             if (hls.isNullOrBlank() || aacOnly) {
-                throw IOException("Este directo no se puede reproducir en este momento.")
+                throw IOException("This live stream can't be played right now.")
             }
             return ResolvedAudio(hls, AudioClient.NEWPIPE, AudioClient.HLS_MIME, "extractor")
         }
@@ -876,14 +876,14 @@ class MusicRepository(
             if (!hls.isNullOrBlank() && !aacOnly) {
                 return ResolvedAudio(hls, AudioClient.NEWPIPE, AudioClient.HLS_MIME, "extractor")
             }
-            throw IOException("Esta canción no tiene audio reproducible.")
+            throw IOException("This song has no playable audio.")
         }
         val audio = streams
             .filter { it.format == MediaFormat.M4A }
             .maxByOrNull { it.averageBitrate }
             ?: streams.maxByOrNull { it.averageBitrate }
-            ?: throw IOException("Esta canción no tiene audio reproducible.")
-        val url = audio.url ?: throw IOException("Esta canción no tiene audio reproducible.")
+            ?: throw IOException("This song has no playable audio.")
+        val url = audio.url ?: throw IOException("This song has no playable audio.")
         return ResolvedAudio(url, AudioClient.NEWPIPE, null, "extractor")
     }
 
@@ -899,14 +899,14 @@ class MusicRepository(
     private fun explainRefusal(error: PlayerRefused): IOException = when {
         error.isBotCheck -> limited()
         error.reason.contains("age", ignoreCase = true) -> ageRestricted()
-        error.notAvailable -> IOException("Este vídeo ya no está disponible en YouTube Music.")
+        error.notAvailable -> IOException("This video is no longer available on YouTube Music.")
         error.needsAccount -> NeedsAccountException(
-            "YouTube pide iniciar sesión para escuchar esta canción. " +
-                "Inicia sesión en Ajustes y vuelve a intentarlo.",
-            refused = "YouTube no entrega esta canción sin iniciar sesión.",
+            "YouTube requires you to sign in to listen to this song. " +
+                "Sign in in Settings and try again.",
+            refused = "YouTube does not provide this song without signing in.",
         )
         connectionRefused(error) -> limited()
-        else -> IOException("No se pudo cargar esta canción. Inténtalo de nuevo.")
+        else -> IOException("Could not load this song. Please try again.")
     }
 
     /**
@@ -918,7 +918,7 @@ class MusicRepository(
         val premium = accountPremiumAnswer()
         runCatching {
             if (premium == true) innerTube.prepareWebPlayer() else innerTube.prepareTvPlayer()
-        }.onFailure { Log.d("YtmWebAudio", "Reproductor de la cuenta: ${it.message}") }
+        }.onFailure { Log.d("YtmWebAudio", "Account player: ${it.message}") }
         Unit
     }
 
@@ -936,7 +936,7 @@ class MusicRepository(
         }
         val asked = sessionEpoch
         val answer = runCatching { innerTube.hasPremium() }.getOrNull()
-        Log.d(TAG, "Premium: ${answer ?: "sin respuesta"}")
+        Log.d(TAG, "Premium: ${answer ?: "no response"}")
         // Another account may have signed in while this one was being asked about.
         if (asked == sessionEpoch) premium = CachedPremium(answer, now)
         return answer
@@ -947,7 +947,7 @@ class MusicRepository(
         val info = streamInfo(videoId)
         val hls = info.hlsUrl
         if (hls.isNullOrBlank()) {
-            throw IOException("Este directo no se puede reproducir en este momento.")
+            throw IOException("This live stream can't be played right now.")
         }
         return hls
     }
@@ -964,7 +964,7 @@ class MusicRepository(
         limitedAt = System.currentTimeMillis()
         throw limited()
     } catch (error: ContentNotAvailableException) {
-        throw IOException("Este vídeo ya no está disponible en YouTube Music.")
+        throw IOException("This video is no longer available on YouTube Music.")
     } catch (error: ExtractionException) {
         // The app shows a guess in plain words: this is what was really said.
         Log.d(TAG, "Extractor, $videoId: $error (${error.cause})")
@@ -973,15 +973,15 @@ class MusicRepository(
     }
 
     private fun limited() = NeedsAccountException(
-        "YouTube ha limitado por ahora las escuchas sin cuenta desde esta conexión. " +
-            "Inicia sesión en Ajustes, prueba con otra red o vuelve a intentarlo más tarde.",
-        refused = "YouTube ha limitado por ahora las escuchas desde esta conexión, y sin Premium " +
-            "no entrega el audio a tu cuenta aquí. Prueba con otra red o más tarde.",
+        "YouTube has temporarily limited playback without an account from this connection. " +
+            "Sign in in Settings, try another network or try again later.",
+        refused = "YouTube has temporarily limited playback from this connection, and without Premium " +
+            "it does not deliver the audio to your account here. Try another network or try later.",
     )
 
     private fun ageRestricted() = NeedsAccountException(
-        "Contenido con restricción de edad. Inicia sesión en Ajustes y vuelve a intentarlo.",
-        refused = "Esta canción tiene restricción de edad y YouTube no la entrega a tu cuenta aquí.",
+        "Age-restricted content. Sign in in Settings and try again.",
+        refused = "This song is age-restricted and YouTube does not deliver it to your account here.",
     )
 
     /** Turns the extractor's English failure reasons into something readable in the app. */
@@ -989,18 +989,18 @@ class MusicRepository(
         val text = raw.orEmpty()
         return when {
             text.contains("private", ignoreCase = true) ->
-                "Este vídeo es privado y no se puede reproducir."
+                "This video is private and can't be played."
             text.contains("country", ignoreCase = true) ||
                 text.contains("geo", ignoreCase = true) ||
                 text.contains("blocked", ignoreCase = true) ->
-                "Este vídeo no está disponible en tu país."
+                "This video is not available in your country."
             text.contains("unavailable", ignoreCase = true) ||
                 text.contains("not available", ignoreCase = true) ||
                 text.contains("removed", ignoreCase = true) ->
-                "Este vídeo ya no está disponible en YouTube Music."
+                "This video is no longer available on YouTube Music."
             text.contains("live", ignoreCase = true) ->
-                "Este directo ha terminado o no se puede reproducir ahora mismo."
-            else -> "No se pudo cargar esta canción. Inténtalo de nuevo."
+                "This live stream has ended or can't be played right now."
+            else -> "Could not load this song. Please try again."
         }
     }
 

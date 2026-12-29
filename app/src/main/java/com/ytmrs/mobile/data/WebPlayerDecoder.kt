@@ -128,7 +128,7 @@ class WebPlayerDecoder(
         players[kind]?.takeIf { now - it.checkedAt < PLAYER_TTL_MS }?.let { return it }
         // Each song would otherwise download and prepare a player that does not work again.
         if (now - (failedAt[kind] ?: 0L) < RETRY_MS) {
-            throw IOException("El reproductor web no se pudo preparar")
+            throw IOException("The web player could not be prepared")
         }
         return try {
             load(kind).also { players[kind] = it }
@@ -140,7 +140,7 @@ class WebPlayerDecoder(
 
     private fun load(kind: PlayerScript): Player {
         val id = PLAYER_ID.find(get("https://www.youtube.com/iframe_api"))?.groupValues?.get(1)
-            ?: throw IOException("Sin versión del reproductor web")
+            ?: throw IOException("No web player version")
         val stem = if (kind == PlayerScript.TV) "$id-tv" else id
         val script = File(directory, "$stem.js")
         val note = File(directory, "$stem.sts")
@@ -156,7 +156,7 @@ class WebPlayerDecoder(
         }
         val base = get("https://www.youtube.com/s/player/$id/$path")
         val timestamp = TIMESTAMP.find(base)?.groupValues?.get(1)?.toIntOrNull()
-            ?: throw IOException("El reproductor $id no dice su marca de tiempo")
+            ?: throw IOException("Player $id does not report its timestamp")
         val prepared = prepare(base)
         directory.mkdirs()
         // Two versions are kept per script: YouTube goes back and forth during a rollout,
@@ -170,7 +170,7 @@ class WebPlayerDecoder(
             }
         script.writeText(prepared)
         note.writeText(timestamp.toString())
-        Log.d(TAG, "Reproductor $stem preparado en ${System.currentTimeMillis() - now} ms")
+        Log.d(TAG, "Player $stem prepared in ${System.currentTimeMillis() - now} ms")
         return Player(id, timestamp, script, now, kind)
     }
 
@@ -219,7 +219,7 @@ class WebPlayerDecoder(
             private set
 
         init {
-            check(Looper.myLooper() != Looper.getMainLooper()) { "Bloquearía la interfaz" }
+            check(Looper.myLooper() != Looper.getMainLooper()) { "Would block the UI" }
             onMain { result ->
                 web = create(context)
                 result.complete("ok")
@@ -237,7 +237,7 @@ class WebPlayerDecoder(
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     gone = true
                     waiting.toList().forEach {
-                        it.completeExceptionally(IOException("El motor de JavaScript se cerró"))
+                        it.completeExceptionally(IOException("The JavaScript engine shut down"))
                     }
                     return true
                 }
@@ -258,17 +258,17 @@ class WebPlayerDecoder(
             val raw = onMain { result ->
                 val view = web
                 if (view == null || gone) {
-                    result.completeExceptionally(IOException("El motor de JavaScript se cerró"))
+                    result.completeExceptionally(IOException("The JavaScript engine shut down"))
                 } else {
                     view.evaluateJavascript(source) { result.complete(it ?: "null") }
                 }
             }
             val value = JSONTokener(raw).nextValue()
             if (!wrap) {
-                if (value != "ok") throw IOException("El solucionador no se pudo cargar")
+                if (value != "ok") throw IOException("The solver could not be loaded")
                 return "ok"
             }
-            val answer = value as? JSONObject ?: throw IOException("Respuesta vacía")
+            val answer = value as? JSONObject ?: throw IOException("Empty response")
             if (!answer.has("ok")) throw IOException("JavaScript: ${answer.optString("error").take(200)}")
             return answer.getString("ok")
         }
@@ -288,7 +288,7 @@ class WebPlayerDecoder(
                     block(result)
                 } catch (error: RuntimeException) {
                     // No WebView on this device, or it is being updated right now.
-                    result.completeExceptionally(IOException("Sin motor de JavaScript", error))
+                    result.completeExceptionally(IOException("No JavaScript engine", error))
                 }
             }
             try {
@@ -296,7 +296,7 @@ class WebPlayerDecoder(
             } catch (error: ExecutionException) {
                 throw error.cause as? IOException ?: IOException(error)
             } catch (error: TimeoutException) {
-                throw IOException("El motor de JavaScript no responde", error)
+                throw IOException("The JavaScript engine is not responding", error)
             } finally {
                 main.post { waiting -= result }
             }

@@ -76,13 +76,13 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         if (signedIn) sync()
     }
 
-    /** Reads the account's Me gusta and playlists into the phone's copy. */
+    /** Reads the account's liked songs and playlists into the phone's copy. */
     fun sync() {
         if (!signedIn) return
         viewModelScope.launch { librarySync.sync() }
     }
 
-    /** Toggles Me gusta here and, when there is a session, on the account too. */
+    /** Toggles Like here and, when there is a session, on the account too. */
     fun toggleLiked(track: Track) {
         viewModelScope.launch { librarySync.toggleLike(track) }
     }

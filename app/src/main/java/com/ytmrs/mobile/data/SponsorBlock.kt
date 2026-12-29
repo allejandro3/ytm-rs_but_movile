@@ -45,7 +45,7 @@ class SponsorBlock(
         try {
             fetch(videoId).also { synchronized(cache) { cache[videoId] = it } }
         } catch (error: IOException) {
-            Log.d("YtmSponsor", "Sin respuesta: ${error.message}")
+            Log.d("YtmSponsor", "No response: ${error.message}")
             emptyList()
         }
     }
