@@ -21,7 +21,7 @@ class InnerTubeTest {
         {"musicResponsiveListItemRenderer":{$extra
           "playlistItemData":{"videoId":"$id","playlistSetVideoId":"$entry"},
           "flexColumns":[
-            {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Canción $id"}]}}},
+            {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Song $id"}]}}},
             {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Coldplay",
               "navigationEndpoint":{"browseEndpoint":{"browseId":"UCcoldplay"}}}]}}}],
           "fixedColumns":[{"musicResponsiveListItemFixedColumnRenderer":{"text":{"runs":[{"text":"4:33"}]}}}]}}"""
@@ -226,7 +226,7 @@ class InnerTubeTest {
         val network = FakeNetwork { sent ->
             if (sent.body!!.getString("browseId") == "FEmusic_moods_and_genres") {
                 column(
-                    """{"gridRenderer":{"header":{"gridHeaderRenderer":{"title":{"runs":[{"text":"Géneros"}]}}},"items":[
+                    """{"gridRenderer":{"header":{"gridHeaderRenderer":{"title":{"runs":[{"text":"Genres"}]}}},"items":[
                        {"musicNavigationButtonRenderer":{"buttonText":{"runs":[{"text":"Bachata"}]},
                         "solid":{"leftStripeColor":4278232339},"clickCommand":{"browseEndpoint":{"params":"P1"}}}}]}}""",
                 )
@@ -236,7 +236,7 @@ class InnerTubeTest {
         }
         val api = innerTube(network)
         val group = api.moods().single()
-        assertEquals("Géneros", group.title)
+        assertEquals("Genres", group.title)
         assertEquals(Mood("Bachata", "P1", 4278232339L.toInt()), group.moods.single())
         assertTrue(api.mood("P1").isEmpty())
         assertEquals("P1", network.sent.last().body!!.getString("params"))

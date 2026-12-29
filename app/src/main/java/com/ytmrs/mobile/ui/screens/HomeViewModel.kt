@@ -118,7 +118,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }.onFailure { error ->
                         updateSection(section.id) {
-                            it.copy(loading = false, error = error.message ?: "Error de red")
+                            it.copy(loading = false, error = error.message ?: "Network error")
                         }
                     }
                 }
@@ -151,8 +151,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             HomeSection("artist-$index", artist, artist, SearchKind.SONGS)
         }
         return songSections + listOf(
-            HomeSection("albums", "Álbumes y playlists", "best albums 2026", SearchKind.COLLECTIONS),
-            HomeSection("discover", "Descubre algo nuevo", "new music 2026", SearchKind.COLLECTIONS),
+            HomeSection("albums", "Albums and playlists", "best albums 2026", SearchKind.COLLECTIONS),
+            HomeSection("discover", "Discover something new", "new music 2026", SearchKind.COLLECTIONS),
         )
     }
 

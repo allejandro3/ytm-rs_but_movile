@@ -180,7 +180,7 @@ fun YtmRoot() {
         val play: (List<Track>, Int) -> Unit = { tracks, index ->
             playerViewModel.playTracks(tracks, index)
             // Pressing a song unfolds it: the player opens full screen with it, as when
-            // tapping a recently played card on Inicio.
+            // tapping a recently played card on Home.
             showPlayer = true
         }
         val playlistsViewModel: PlaylistsViewModel = viewModel()
@@ -203,11 +203,11 @@ fun YtmRoot() {
                 val failed = results.count { it == ExportResult.FAILED }
                 snackbarHostState.showSnackbar(
                     when {
-                        failed == 1 && results.size == 1 -> "No se pudo exportar la canción"
-                        failed > 0 -> "No se pudieron exportar $failed de ${results.size} canciones"
-                        exported == 0 -> "Ya estaba en Música"
-                        exported == 1 -> "Exportado a Música/Aeri"
-                        else -> "$exported canciones exportadas a Música/Aeri"
+                        failed == 1 && results.size == 1 -> "Could not export the song"
+                        failed > 0 -> "Could not export $failed of ${results.size} songs"
+                        exported == 0 -> "Already in Music"
+                        exported == 1 -> "Exported to Music/Aeri"
+                        else -> "$exported songs exported to Music/Aeri"
                     },
                 )
             }
@@ -226,7 +226,7 @@ fun YtmRoot() {
             } else if (action != null) {
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
-                        "Sin permiso de almacenamiento no se puede exportar en Android 8 y 9.",
+                        "Exporting on Android 8 and 9 requires the storage permission.",
                     )
                 }
             }
@@ -254,7 +254,7 @@ fun YtmRoot() {
                     val entry = app.downloads.metadataFor(track.id)
                     if (entry == null) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Debes descargar la canción antes de exportarla")
+                            snackbarHostState.showSnackbar("Download the song before exporting it")
                         }
                         return@TrackRowActions
                     }
@@ -297,7 +297,7 @@ fun YtmRoot() {
                 edit ?: return@collectLatest
                 val result = snackbarHostState.showSnackbar(
                     message = edit.message,
-                    actionLabel = if (edit.canUndo) "Deshacer" else null,
+                    actionLabel = if (edit.canUndo) "Undo" else null,
                 )
                 if (result == SnackbarResult.ActionPerformed) playerViewModel.undoLastQueueChange()
                 playerViewModel.consumeQueueEdit()
@@ -359,11 +359,11 @@ fun YtmRoot() {
                         is MusicLink.Artist -> {
                             collectionUrl = null
                             collectionViewModel.clear()
-                            openArtist("Artista", "https://www.youtube.com/channel/${target.channelId}")
+                            openArtist("Artist", "https://www.youtube.com/channel/${target.channelId}")
                         }
                     }
                 }.getOrNull()
-                if (opened == null) snackbarHostState.showSnackbar("No se pudo abrir el enlace.")
+                if (opened == null) snackbarHostState.showSnackbar("Could not open the link.")
             }
         }
 
@@ -413,25 +413,25 @@ fun YtmRoot() {
                                     selected = tab == 0,
                                     onClick = { tab = 0 },
                                     icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-                                    label = { Text("Inicio") },
+                                    label = { Text("Home") },
                                 )
                                 NavigationBarItem(
                                     selected = tab == TAB_EXPLORE,
                                     onClick = { tab = TAB_EXPLORE },
                                     icon = { Icon(Icons.Rounded.Explore, contentDescription = null) },
-                                    label = { Text("Explorar") },
+                                    label = { Text("Explore") },
                                 )
                                 NavigationBarItem(
                                     selected = tab == 1,
                                     onClick = { tab = 1 },
                                     icon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                                    label = { Text("Buscar") },
+                                    label = { Text("Search") },
                                 )
                                 NavigationBarItem(
                                     selected = tab == 2,
                                     onClick = { tab = 2 },
                                     icon = { Icon(Icons.Rounded.LibraryMusic, contentDescription = null) },
-                                    label = { Text("Biblioteca") },
+                                    label = { Text("Library") },
                                 )
                             }
                         }
@@ -529,7 +529,7 @@ fun YtmRoot() {
                                 libraryViewModel.onSessionChanged()
                                 app.onSignedIn()
                                 showLogin = false
-                                // The Inicio must switch to the account now, without waiting
+                                // Home must switch to the account now, without waiting
                                 // for the profile request (which can be slow or fail).
                                 homeViewModel.refresh(force = true)
                                 libraryViewModel.sync()
@@ -728,7 +728,7 @@ fun YtmRoot() {
                         if (added > 0) {
                             playlistsViewModel.mine.value.firstOrNull { it.id == id }?.let {
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("Añadida a ${it.name}")
+                                    snackbarHostState.showSnackbar("Added to ${it.name}")
                                 }
                             }
                         }
@@ -738,7 +738,7 @@ fun YtmRoot() {
                     playlistsViewModel.addToRemote(remoteId, tracks) { added ->
                         if (added > 0) {
                             scope.launch {
-                                snackbarHostState.showSnackbar("Añadida a la playlist")
+                                snackbarHostState.showSnackbar("Added to the playlist")
                             }
                         }
                     }
@@ -746,7 +746,7 @@ fun YtmRoot() {
                 onCreate = { name ->
                     playlistsViewModel.create(tracks, name) { created ->
                         scope.launch {
-                            snackbarHostState.showSnackbar("Playlist \"${created.name}\" creada")
+                            snackbarHostState.showSnackbar("Playlist \"${created.name}\" created")
                         }
                     }
                 },
@@ -759,7 +759,7 @@ fun YtmRoot() {
     }
 }
 
-/** The bottom bar's Explorar. The others keep the numbers they had: 0, 1 and 2. */
+/** The bottom bar's Explore. The others keep the numbers they had: 0, 1 and 2. */
 private const val TAB_EXPLORE = 3
 
 /**
@@ -792,7 +792,7 @@ private fun SessionExpiredBanner(onLogin: () -> Unit, onDismiss: () -> Unit) {
                 .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
         ) {
             Text(
-                "Tu sesión de YouTube caducó. Vuelve a iniciar sesión para recuperar tu cuenta.",
+                "Your YouTube session expired. Sign in again to get your account back.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
@@ -800,8 +800,8 @@ private fun SessionExpiredBanner(onLogin: () -> Unit, onDismiss: () -> Unit) {
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismiss) { Text("Ahora no") }
-                TextButton(onClick = onLogin) { Text("Iniciar sesión") }
+                TextButton(onClick = onDismiss) { Text("Not now") }
+                TextButton(onClick = onLogin) { Text("Sign in") }
             }
         }
     }

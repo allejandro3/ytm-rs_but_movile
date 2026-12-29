@@ -81,7 +81,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
                         _state.update {
                             it.copy(
                                 loading = false,
-                                error = error.message ?: "No se pudo buscar. Revisa tu conexión.",
+                                error = error.message ?: "Search failed. Check your connection.",
                             )
                         }
                     }

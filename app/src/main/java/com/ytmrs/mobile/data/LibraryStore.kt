@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * One account change made on the phone that YouTube has not confirmed yet. While there is no
- * connection (or Google fails), "Me gusta" and saving a playlist stay queued here and are sent
+ * connection (or Google fails), "Like" and saving a playlist stay queued here and are sent
  * on the next sync, so the local mirror does not silently drift from the account.
  */
 enum class LibraryOp {

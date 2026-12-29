@@ -44,7 +44,7 @@ class AccountViewModel(application: Application) : AndroidViewModel(application)
     fun loadChannels() {
         if (_ui.value.loading) return
         if (!session.signedIn) {
-            _ui.value = ChannelsUi(authUser = session.authUser, error = "No hay sesión iniciada.")
+            _ui.value = ChannelsUi(authUser = session.authUser, error = "Not signed in.")
             return
         }
         _ui.update {
@@ -64,7 +64,7 @@ class AccountViewModel(application: Application) : AndroidViewModel(application)
                     channels = channels,
                     loading = false,
                     error = if (channels.isEmpty()) {
-                        "Google no ha devuelto ningún canal. Comprueba la conexión y reintenta."
+                        "Google did not return any channel. Check your connection and retry."
                     } else {
                         null
                     },

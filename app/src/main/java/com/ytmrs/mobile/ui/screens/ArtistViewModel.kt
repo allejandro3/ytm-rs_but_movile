@@ -41,7 +41,7 @@ class ArtistViewModel(application: Application) : AndroidViewModel(application) 
                 .onFailure { error ->
                     if (currentKey == key) {
                         _state.value = ArtistUiState(
-                            error = error.message ?: "No se pudo cargar el artista.",
+                            error = error.message ?: "Could not load the artist.",
                         )
                     }
                 }

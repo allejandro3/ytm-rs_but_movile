@@ -33,7 +33,7 @@ class QueueStore(private val file: File) {
                 file.delete()
                 fresh.renameTo(file)
             }
-        }.onFailure { Log.d("YtmQueue", "No se pudo guardar la cola: ${it.message}") }
+        }.onFailure { Log.d("YtmQueue", "Could not save the queue: ${it.message}") }
     }
 
     @Synchronized

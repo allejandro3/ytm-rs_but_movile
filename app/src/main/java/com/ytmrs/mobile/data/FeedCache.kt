@@ -10,7 +10,7 @@ import java.io.File
  *
  * YouTube Music's home feed is built server-side and there is no way to ask for it offline,
  * so without this a guest (or a signed-in user) opening the app with no connection fell back
- * to generic artist searches. Keeping the parsed feed on disk means the Inicio the user saw
+ * to generic artist searches. Keeping the parsed feed on disk means the Home the user saw
  * last time is still there, which is what makes the guest mode feel like a local profile
  * instead of a degraded anonymous mode.
  */

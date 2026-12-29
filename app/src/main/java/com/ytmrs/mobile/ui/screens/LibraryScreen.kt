@@ -68,12 +68,12 @@ import com.ytmrs.mobile.ui.components.TrackQueueMenu
 import com.ytmrs.mobile.ui.components.TrackRow
 
 private enum class LibraryTab(val label: String) {
-    LIKED("Me gusta"),
-    RECENT("Recientes"),
-    DOWNLOADS("Descargas"),
+    LIKED("Liked"),
+    RECENT("Recent"),
+    DOWNLOADS("Downloads"),
     PLAYLISTS("Playlists"),
-    ALBUMS("Álbumes"),
-    ARTISTS("Artistas"),
+    ALBUMS("Albums"),
+    ARTISTS("Artists"),
 }
 
 @Composable
@@ -116,7 +116,7 @@ fun LibraryScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Tu biblioteca",
+                "Your library",
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.weight(1f),
             )
@@ -131,21 +131,21 @@ fun LibraryScreen(
                 Spacer(Modifier.width(10.dp))
             } else if (viewModel.signedIn) {
                 IconButton(onClick = viewModel::sync) {
-                    Icon(Icons.Rounded.Sync, contentDescription = "Sincronizar con la cuenta")
+                    Icon(Icons.Rounded.Sync, contentDescription = "Sync with account")
                 }
             }
             IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Rounded.Settings, contentDescription = "Ajustes")
+                Icon(Icons.Rounded.Settings, contentDescription = "Settings")
             }
         }
 
         val syncNote = when {
-            viewModel.signedIn && syncing -> "Sincronizando con tu cuenta…"
+            viewModel.signedIn && syncing -> "Syncing with your account…"
             viewModel.signedIn && syncedAt > 0L ->
-                "Sincronizado con la cuenta · ${syncHour(syncedAt)}"
+                "Synced with account · ${syncHour(syncedAt)}"
             viewModel.signedIn ->
-                "Pulsa sincronizar para traer Me gusta y playlists de tu cuenta."
-            else -> "Sin cuenta: tu biblioteca se queda en el teléfono."
+                "Tap sync to bring in your account's liked songs and playlists."
+            else -> "No account: your library stays on the phone."
         }
         Text(
             syncNote,
@@ -189,7 +189,7 @@ fun LibraryScreen(
             LibraryTab.ALBUMS -> AccountList(
                 result = albums,
                 signedIn = viewModel.signedIn,
-                emptyTitle = "Sin álbumes guardados",
+                emptyTitle = "No saved albums",
                 onRetry = { viewModel.loadAlbums(force = true) },
                 modifier = Modifier.weight(1f),
                 key = { it.url },
@@ -201,12 +201,12 @@ fun LibraryScreen(
             LibraryTab.ARTISTS -> AccountList(
                 result = artists,
                 signedIn = viewModel.signedIn,
-                emptyTitle = "Sin artistas",
+                emptyTitle = "No artists",
                 onRetry = { viewModel.loadArtists(force = true) },
                 modifier = Modifier.weight(1f),
                 key = { it.url },
             ) { artist ->
-                AccountRow(artist.name, "Artista", artist.thumbnail, round = true) {
+                AccountRow(artist.name, "Artist", artist.thumbnail, round = true) {
                     onOpenArtist(artist)
                 }
             }
@@ -214,8 +214,8 @@ fun LibraryScreen(
                 tracks = liked,
                 likedIds = liked.map { it.id }.toSet(),
                 currentTrackId = currentTrackId,
-                emptyTitle = "Aún no te gusta nada",
-                emptyMessage = "Toca el corazón en el reproductor para guardar canciones aquí.",
+                emptyTitle = "You haven't liked anything yet",
+                emptyMessage = "Tap the heart in the player to save songs here.",
                 onPlay = onPlay,
                 onToggleLike = viewModel::toggleLiked,
                 modifier = Modifier.weight(1f),
@@ -229,8 +229,8 @@ fun LibraryScreen(
                 tracks = recent,
                 likedIds = liked.map { it.id }.toSet(),
                 currentTrackId = currentTrackId,
-                emptyTitle = "Sin historial todavía",
-                emptyMessage = "Las canciones que reproduzcas aparecerán aquí.",
+                emptyTitle = "No history yet",
+                emptyMessage = "The songs you play will show up here.",
                 onPlay = onPlay,
                 onToggleLike = viewModel::toggleLiked,
                 modifier = Modifier.weight(1f),
@@ -304,7 +304,7 @@ private fun TrackList(
                 )
                 if (onClear != null) {
                     Text(
-                        "Borrar",
+                        "Clear",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -313,7 +313,7 @@ private fun TrackList(
                     )
                 }
                 FilledTonalIconButton(onClick = { onPlay(tracks, 0) }) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Reproducir todo")
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play all")
                 }
             }
         }
@@ -338,7 +338,7 @@ private fun TrackList(
                         IconButton(onClick = { onToggleLike(track) }) {
                             Icon(
                                 if (track.id in likedIds) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                contentDescription = "Me gusta",
+                                contentDescription = "Liked",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -364,8 +364,8 @@ private fun DownloadedSongs(
     if (songs.isEmpty()) {
         EmptyState(
             icon = Icons.Rounded.Download,
-            title = "Sin descargas",
-            message = "Toca la flecha de descarga junto a cualquier canción para escucharla sin conexión.",
+            title = "No downloads",
+            message = "Tap the download arrow next to any song to listen to it offline.",
             modifier = modifier,
         )
         return
@@ -379,7 +379,7 @@ private fun DownloadedSongs(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${formatBytes(totalBytes)} en este dispositivo",
+                    text = "${formatBytes(totalBytes)} on this device",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -389,12 +389,12 @@ private fun DownloadedSongs(
                 IconButton(onClick = { onExportAll(songs) }) {
                     Icon(
                         Icons.Rounded.FileDownload,
-                        contentDescription = "Exportar todo a Música",
+                        contentDescription = "Export all to Music",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 FilledTonalIconButton(onClick = { onPlay(tracks, 0) }) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Reproducir todo")
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play all")
                 }
             }
         }
@@ -413,7 +413,7 @@ private fun DownloadedSongs(
                         IconButton(onClick = { onRemove(track) }) {
                             Icon(
                                 Icons.Rounded.Delete,
-                                contentDescription = "Eliminar descarga",
+                                contentDescription = "Delete download",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -439,9 +439,9 @@ private fun SavedPlaylists(
     if (playlists.isEmpty() && mine.isEmpty()) {
         EmptyState(
             icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
-            title = "Sin playlists",
-            message = "Crea una desde el menú ⋮ de cualquier canción, o abre un álbum o una " +
-                "playlist y toca el marcador para guardarla aquí.",
+            title = "No playlists",
+            message = "Create one from the ⋮ menu of any song, or open an album or " +
+                "playlist and tap the bookmark to save it here.",
             modifier = modifier,
         )
         return
@@ -450,7 +450,7 @@ private fun SavedPlaylists(
         if (mine.isNotEmpty()) {
             item {
                 Text(
-                    text = "Mis playlists",
+                    text = "My playlists",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -481,7 +481,7 @@ private fun SavedPlaylists(
                         )
                         Text(
                             songCountLabel(playlist.tracks.size) +
-                                if (playlist.isMirrored) " · en tu cuenta" else "",
+                                if (playlist.isMirrored) " · in your account" else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -497,7 +497,7 @@ private fun SavedPlaylists(
         if (playlists.isNotEmpty()) {
             item {
                 Text(
-                    text = "Guardadas de tu cuenta",
+                    text = "Saved from your account",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -528,7 +528,7 @@ private fun SavedPlaylists(
                     )
                     Text(
                         when (collection.type) {
-                            CollectionType.ALBUM -> "Álbum"
+                            CollectionType.ALBUM -> "Album"
                             CollectionType.MIX -> "Mix"
                             CollectionType.PLAYLIST -> "Playlist"
                         },
@@ -539,7 +539,7 @@ private fun SavedPlaylists(
                 IconButton(onClick = { onTogglePlaylist(collection) }) {
                     Icon(
                         Icons.Rounded.Close,
-                        contentDescription = "Quitar de la biblioteca",
+                        contentDescription = "Remove from library",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -565,19 +565,19 @@ private fun <T> AccountList(
         !signedIn -> EmptyState(
             icon = Icons.Rounded.LibraryMusic,
             title = emptyTitle,
-            message = "Inicia sesión en Ajustes para ver aquí los de tu cuenta de YouTube Music.",
+            message = "Sign in in Settings to see those from your YouTube Music account here.",
             modifier = modifier,
         )
         result == null -> LoadingState(modifier)
         list == null -> ErrorState(
-            message = "No se ha podido leer de tu cuenta.",
+            message = "Could not read from your account.",
             onRetry = onRetry,
             modifier = modifier,
         )
         list.isEmpty() -> EmptyState(
             icon = Icons.Rounded.LibraryMusic,
             title = emptyTitle,
-            message = "Lo que guardes en YouTube Music aparecerá aquí.",
+            message = "What you save in YouTube Music will show up here.",
             modifier = modifier,
         )
         else -> LazyColumn(modifier, contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp)) {

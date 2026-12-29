@@ -103,7 +103,7 @@ fun signedInSession(context: Context = FakeContext()): SessionStore {
 
 fun track(id: String, setVideoId: String? = null, seconds: Long = 200) = Track(
     id = id,
-    title = "Canción $id",
+    title = "Song $id",
     artist = "Artista",
     thumbnail = null,
     durationSeconds = seconds,
@@ -111,4 +111,4 @@ fun track(id: String, setVideoId: String? = null, seconds: Long = 200) = Track(
     setVideoId = setVideoId,
 )
 
-fun offline(): Nothing = throw IOException("sin conexión")
+fun offline(): Nothing = throw IOException("offline")

@@ -65,9 +65,9 @@ fun HomeScreen(
     val guest by viewModel.guest.collectAsStateWithLifecycle()
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val greeting = when (hour) {
-        in 5..11 -> "Buenos días"
-        in 12..18 -> "Buenas tardes"
-        else -> "Buenas noches"
+        in 5..11 -> "Good morning"
+        in 12..18 -> "Good afternoon"
+        else -> "Good evening"
     }
 
     LazyColumn(
@@ -92,10 +92,10 @@ fun HomeScreen(
                     )
                 }
                 IconButton(onClick = { viewModel.refresh(force = true) }) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Actualizar")
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
                 }
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Ajustes")
+                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
                 }
             }
         }
@@ -120,7 +120,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Busca canciones, artistas o playlists",
+                        text = "Search songs, artists or playlists",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -145,16 +145,16 @@ fun HomeScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "Tu inicio personalizado",
+                                "Your personalized home",
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Text(
-                                "Inicia sesión para ver recomendaciones según lo que escuchas.",
+                                "Sign in to see recommendations based on what you listen to.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = onLogin) { Text("Entrar") }
+                        TextButton(onClick = onLogin) { Text("Sign in") }
                     }
                 }
             }
@@ -168,11 +168,11 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf(
-                    "Para ti" to "mix para ti",
+                    "For you" to "mix for you",
                     "Chill" to "chill music",
-                    "Fiesta" to "party hits",
-                    "Foco" to "lofi study beats",
-                    "Dormir" to "sleep music",
+                    "Party" to "party hits",
+                    "Focus" to "lofi study beats",
+                    "Sleep" to "sleep music",
                     "Workout" to "workout music",
                 ).forEach { (label, query) ->
                     SuggestionChip(
@@ -186,7 +186,7 @@ fun HomeScreen(
         if (recent.isNotEmpty()) {
             val recentTracks = recent.take(12)
             item {
-                SectionHeader(title = "Escuchado recientemente")
+                SectionHeader(title = "Recently played")
             }
             item {
                 LazyRow(
@@ -215,7 +215,7 @@ fun HomeScreen(
                 }
                 SectionHeader(
                     title = section.title,
-                    actionLabel = if (action != null) "Ver todo" else null,
+                    actionLabel = if (action != null) "See all" else null,
                     onAction = action,
                 )
             }
@@ -252,15 +252,15 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "No se pudo cargar esta fila.",
+                            text = "Could not load this row.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { viewModel.refresh(force = true) }) { Text("Reintentar") }
+                        TextButton(onClick = { viewModel.refresh(force = true) }) { Text("Retry") }
                     }
                     else -> Text(
-                        text = "Sin resultados por ahora.",
+                        text = "No results for now.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp),

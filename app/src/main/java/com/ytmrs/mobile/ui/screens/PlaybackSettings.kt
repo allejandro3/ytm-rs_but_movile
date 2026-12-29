@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ytmrs.mobile.data.Prefs
 
-/** The switches of Reproducción the playback service follows by itself. */
+/** The switches of Playback the playback service follows by itself. */
 @Composable
 fun PlaybackSettings(prefs: Prefs, signedIn: Boolean) {
     val skipSilence by prefs.skipSilence.collectAsStateWithLifecycle()
@@ -24,23 +24,23 @@ fun PlaybackSettings(prefs: Prefs, signedIn: Boolean) {
     val reportHistory by prefs.reportHistory.collectAsStateWithLifecycle()
 
     SwitchRow(
-        title = "Saltar silencios",
-        subtitle = "Pasa por alto los silencios dentro y al final de las canciones.",
+        title = "Skip silence",
+        subtitle = "Skips silent parts within and at the end of songs.",
         checked = skipSilence,
         onChange = prefs::setSkipSilence,
     )
     SwitchRow(
-        title = "Saltar lo que no es música",
-        subtitle = "En vídeos musicales, salta conversaciones, escenas y patrocinios según los " +
-            "marca la comunidad de SponsorBlock. No se le dice qué canción suena.",
+        title = "Skip non-music parts",
+        subtitle = "In music videos, skips talking, skits and sponsorships as " +
+            "marked by the SponsorBlock community. It isn't told which song is playing.",
         checked = sponsorBlock,
         onChange = prefs::setSponsorBlock,
     )
     if (signedIn) {
         SwitchRow(
-            title = "Guardar en tu historial de YouTube",
-            subtitle = "Lo que escuches aquí aparecerá en el historial de tu cuenta y contará " +
-                "para sus recomendaciones.",
+            title = "Save to your YouTube history",
+            subtitle = "What you listen to here will appear in your account history and count " +
+                "towards its recommendations.",
             checked = reportHistory,
             onChange = prefs::setReportHistory,
         )

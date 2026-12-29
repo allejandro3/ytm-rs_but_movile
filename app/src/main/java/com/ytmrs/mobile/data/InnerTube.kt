@@ -242,7 +242,7 @@ class InnerTube(
         // The endpoint changed shape or answered without the profile header: the cookies can
         // still be sound, so youtube.com itself gets the last word.
         return if (confirmCookies(trimmed) == true) {
-            Account("Cuenta de Google", null)
+            Account("Google account", null)
         } else {
             null
         }
@@ -261,7 +261,7 @@ class InnerTube(
         val avatar = header.optJSONObject("accountPhoto").bestThumbUrl()
             ?: header.optJSONObject("accountPhoto")?.optJSONObject("musicThumbnailRenderer")
                 ?.optJSONObject("thumbnail").bestThumbUrl()
-        return Account(name ?: "Cuenta de Google", avatar)
+        return Account(name ?: "Google account", avatar)
     }
 
     private fun browse(browseId: String): JSONObject {
@@ -277,7 +277,7 @@ class InnerTube(
             JSONObject()
                 .put("clientName", "WEB_REMIX")
                 .put("clientVersion", CLIENT_VERSION)
-                .put("hl", "es")
+                .put("hl", "en")
                 .put("gl", countryCode())
                 .apply { visitor.data?.let { put("visitorData", it) } },
         )
@@ -331,7 +331,7 @@ class InnerTube(
             JSONObject()
                 .put("clientName", "WEB")
                 .put("clientVersion", WEB_CLIENT_VERSION)
-                .put("hl", "es")
+                .put("hl", "en")
                 .put("gl", countryCode()),
         )
 
@@ -411,7 +411,7 @@ class InnerTube(
         // manifest and stays on the extractor's path; the rest is not playable either.
         val status = root.optJSONObject("playabilityStatus")?.optString("status").orEmpty()
         if (status != "OK") {
-            Log.d(WEB_AUDIO_TAG, "$videoId -> ${status.ifBlank { "sin respuesta" }}")
+            Log.d(WEB_AUDIO_TAG, "$videoId -> ${status.ifBlank { "no response" }}")
             return null
         }
         // An externally hosted podcast episode: the feed's own file, played unchanged.
@@ -433,7 +433,7 @@ class InnerTube(
         val url = playableUrl(format) ?: return null
         val length = format.optString("contentLength").toLongOrNull() ?: 0L
         if (!streamAnswers(url, length, AudioClient.WEB)) {
-            Log.d(WEB_AUDIO_TAG, "$videoId itag=${format.optInt("itag")}: la URL no responde")
+            Log.d(WEB_AUDIO_TAG, "$videoId itag=${format.optInt("itag")}: the URL does not respond")
             return null
         }
         return WebAudioStream(
@@ -483,7 +483,7 @@ class InnerTube(
         return pickAppleAudio(root, videoId, if (aacOnly) listOf(140, 139) else listOf(251, 140, 139))
             ?.let { (url, length, format) ->
                 if (!streamAnswers(url, length, AudioClient.VISION_OS)) {
-                    Log.d(WEB_AUDIO_TAG, "$videoId visionOS itag=${format.optInt("itag")}: cortada")
+                    Log.d(WEB_AUDIO_TAG, "$videoId visionOS itag=${format.optInt("itag")}: truncated")
                     null
                 } else {
                     ResolvedAudio(url, AudioClient.VISION_OS, format.optString("mimeType"), "visionos")
@@ -683,7 +683,7 @@ class InnerTube(
     fun tvAudioStream(videoId: String, aacOnly: Boolean = false): ResolvedAudio? {
         if (session.cookies.isNullOrBlank()) return null
         if (System.currentTimeMillis() < tvRestUntil) {
-            Log.d(WEB_AUDIO_TAG, "$videoId TV en descanso")
+            Log.d(WEB_AUDIO_TAG, "$videoId TV cooling down")
             return null
         }
         val sts = decoder.signatureTimestamp(PlayerScript.TV)
@@ -695,7 +695,7 @@ class InnerTube(
                     ?.objectList().orEmpty()
                 val format = playableTvFormat(formats, aacOnly)
                 if (format == null) {
-                    lastError = IOException("sin audio reproducible en TV ${profile.name}")
+                    lastError = IOException("no playable audio on TV ${profile.name}")
                     continue
                 }
                 val url = playableUrl(format, PlayerScript.TV) ?: continue
@@ -704,11 +704,11 @@ class InnerTube(
                 if (ads > 0.0) {
                     // googlevideo refuses the URL until the ads before the song would be over.
                     val waitMs = (ads * 1000).toLong().coerceIn(0L, 120_000L)
-                    Log.d(WEB_AUDIO_TAG, "$videoId TV: ${ads}s de anuncios, esperando")
+                    Log.d(WEB_AUDIO_TAG, "$videoId TV: ${ads}s of ads, waiting")
                     Thread.sleep(waitMs)
                 }
                 if (length > 0L && !streamAnswers(url, length, profile.userAgent, lastByte = true)) {
-                    Log.d(WEB_AUDIO_TAG, "$videoId TV ${profile.name}: el archivo no abre")
+                    Log.d(WEB_AUDIO_TAG, "$videoId TV ${profile.name}: the file does not open")
                     tvTurnedAway()
                     continue
                 }
@@ -726,7 +726,7 @@ class InnerTube(
             } catch (error: IOException) {
                 if (tvIsRefusal(error)) tvTurnedAway()
                 lastError = error
-                Log.d(WEB_AUDIO_TAG, "$videoId TV ${profile.name} falló: ${error.message}")
+                Log.d(WEB_AUDIO_TAG, "$videoId TV ${profile.name} failed: ${error.message}")
             }
         }
         lastError?.let { Log.d(WEB_AUDIO_TAG, "$videoId TV: ${it.message}") }
@@ -1213,7 +1213,7 @@ class InnerTube(
                     if (revokeOnAuthFailure && session.signedIn && confirmSignedIn() == false) {
                         session.markRevoked()
                     }
-                    throw IOException("YouTube rechazó la petición (HTTP ${response.code}).")
+                    throw IOException("YouTube rejected the request (HTTP ${response.code}).")
                 }
                 if (!response.isSuccessful) throw IOException("YouTube Music HTTP ${response.code}")
                 // HTTP 200 can still be the signed-out page, and YouTube says so in the
@@ -1266,7 +1266,7 @@ class InnerTube(
             .url("https://www.youtube.com/results?search_query=")
             .header("User-Agent", USER_AGENT)
             .header("Cookie", cookies)
-            .header("Accept-Language", "es")
+            .header("Accept-Language", "en")
             .build()
         return try {
             client.newCall(request).execute().use { response ->
@@ -1432,7 +1432,7 @@ class InnerTube(
         val pageType = browse?.optJSONObject("browseEndpointContextSupportedConfigs")
             ?.optJSONObject("browseEndpointContextMusicConfig")
             ?.optString("pageType").orEmpty()
-        // An artist's card ("También te puede gustar") is not a list of songs.
+        // An artist's card ("You might also like") is not a list of songs.
         if (pageType == "MUSIC_PAGE_TYPE_ARTIST") return null
         val browseId = browse?.optString("browseId").orEmpty()
         val overlayId = renderer.optJSONObject("thumbnailOverlay")
@@ -1526,7 +1526,7 @@ class InnerTube(
 
     private fun collectionArtist(subtitle: String): String {
         var value = subtitle.trim()
-        for (prefix in listOf("Álbum", "Single", "Sencillo", "EP", "Playlist")) {
+        for (prefix in listOf("Album", "Single", "Sencillo", "EP", "Playlist")) {
             if (value.startsWith(prefix, ignoreCase = true)) {
                 value = value.removePrefix(prefix).trimStart(' ', '•', '·', '-', '|')
             }
@@ -1560,7 +1560,7 @@ class InnerTube(
             val (items, firstToken) = radioPanel(first)
             songs += items
             token = firstToken
-        }.onFailure { Log.d(LIBRARY_TAG, "Radio de $videoId falló: ${it.message}") }
+        }.onFailure { Log.d(LIBRARY_TAG, "Radio for $videoId failed: ${it.message}") }
         var page = 1
         while (page < pages && songs.size < RADIO_MIN) {
             val current = token ?: break
@@ -1574,7 +1574,7 @@ class InnerTube(
                 val (items, next) = radioPanel(post("next", body), continuation = true)
                 token = next
                 items
-            }.onFailure { Log.d(LIBRARY_TAG, "Radio de $videoId (página $page) falló: ${it.message}") }
+            }.onFailure { Log.d(LIBRARY_TAG, "Radio for $videoId (page $page) failed: ${it.message}") }
                 .getOrNull().orEmpty()
             if (pageTracks.isEmpty()) break
             songs += pageTracks
@@ -1653,7 +1653,7 @@ class InnerTube(
         }
         val browseId = page ?: return null
         val timed = runCatching { timedLyrics(browseId, durationSeconds) }
-            .onFailure { Log.d(LIBRARY_TAG, "Letra con tiempos de $videoId: ${it.message}") }
+            .onFailure { Log.d(LIBRARY_TAG, "Timed lyrics for $videoId: ${it.message}") }
             .getOrNull().orEmpty()
         val sections = anonymous("browse", anonymousBody().put("browseId", browseId))
             .optJSONObject("contents")?.optJSONObject("sectionListRenderer")
@@ -1679,7 +1679,7 @@ class InnerTube(
                     JSONObject()
                         .put("clientName", "ANDROID_MUSIC")
                         .put("clientVersion", ANDROID_CLIENT_VERSION)
-                        .put("hl", "es")
+                        .put("hl", "en")
                         .put("gl", countryCode()),
                 ),
             )
@@ -1784,7 +1784,7 @@ class InnerTube(
         while (token != null && page < maxPages) {
             val body = JSONObject().put("context", context()).put("continuation", token)
             val next = runCatching { shelfItems(post("browse", body)) }
-                .onFailure { Log.d(LIBRARY_TAG, "Página $page de $playlistId: ${it.message}") }
+                .onFailure { Log.d(LIBRARY_TAG, "Page $page of $playlistId: ${it.message}") }
                 .getOrNull() ?: break
             items = next.first
             token = next.second
@@ -1848,7 +1848,7 @@ class InnerTube(
     }
 
     /**
-     * The songs the account likes: its "Música que me gusta" playlist, newest first. Not
+     * The songs the account likes: its "Liked Music" playlist, newest first. Not
      * Library › Songs, which is another list and leaves many liked ones out. Null when it could not be read, which is not the same as liking nothing.
      */
     fun likedSongs(): List<Track>? {
@@ -1911,7 +1911,7 @@ class InnerTube(
         return runCatching {
             val answer = post(if (liked) "like/like" else "like/removelike", body)
             answer.confirmed()
-        }.onFailure { android.util.Log.d(LIBRARY_TAG, "Me gusta falló: ${it.message}") }
+        }.onFailure { android.util.Log.d(LIBRARY_TAG, "Like failed: ${it.message}") }
             .getOrDefault(false)
     }
 
@@ -1925,7 +1925,7 @@ class InnerTube(
             .put("context", context())
             .put("target", JSONObject().put("videoId", videoId))
         return runCatching { post("like/dislike", body).confirmed() }
-            .onFailure { Log.d(LIBRARY_TAG, "No me gusta falló: ${it.message}") }
+            .onFailure { Log.d(LIBRARY_TAG, "Dislike failed: ${it.message}") }
             .getOrDefault(false)
     }
 
@@ -1937,7 +1937,7 @@ class InnerTube(
             .put("target", JSONObject().put("playlistId", playlistId))
         return runCatching {
             post(if (saved) "like/like" else "like/removelike", body).confirmed()
-        }.onFailure { android.util.Log.d(LIBRARY_TAG, "Guardar playlist falló: ${it.message}") }
+        }.onFailure { android.util.Log.d(LIBRARY_TAG, "Saving playlist failed: ${it.message}") }
             .getOrDefault(false)
     }
 
@@ -1963,7 +1963,7 @@ class InnerTube(
         if (videoIds.isNotEmpty()) body.put("videoIds", JSONArray(videoIds))
         return runCatching {
             post("playlist/create", body).optString("playlistId").takeIf { it.isNotBlank() }
-        }.onFailure { Log.d(LIBRARY_TAG, "Crear playlist falló: ${it.message}") }
+        }.onFailure { Log.d(LIBRARY_TAG, "Creating playlist failed: ${it.message}") }
             .getOrNull()
     }
 
@@ -2040,7 +2040,7 @@ class InnerTube(
             .put("context", context())
             .put("playlistId", playlistId)
         return runCatching { post("playlist/delete", body).confirmed() }
-            .onFailure { Log.d(LIBRARY_TAG, "Borrar playlist falló: ${it.message}") }
+            .onFailure { Log.d(LIBRARY_TAG, "Deleting playlist failed: ${it.message}") }
             .getOrDefault(false)
     }
 
@@ -2058,7 +2058,7 @@ class InnerTube(
             .put("excludeWatchLater", true)
         val root = runCatching {
             postOn("https://www.youtube.com/youtubei/v1/playlist/get_add_to_playlist", body)
-        }.onFailure { Log.d(LIBRARY_TAG, "Playlists con $videoId fallaron: ${it.message}") }
+        }.onFailure { Log.d(LIBRARY_TAG, "Playlists containing $videoId failed: ${it.message}") }
             .getOrNull() ?: return emptySet()
         val out = mutableSetOf<String>()
         collectNodes(root) { node ->
@@ -2076,7 +2076,7 @@ class InnerTube(
             .put("playlistId", playlistId)
             .put("actions", actions)
         return runCatching { post("browse/edit_playlist", body).confirmed() }
-            .onFailure { Log.d(LIBRARY_TAG, "Editar playlist $playlistId falló: ${it.message}") }
+            .onFailure { Log.d(LIBRARY_TAG, "Editing playlist $playlistId failed: ${it.message}") }
             .getOrDefault(false)
     }
 

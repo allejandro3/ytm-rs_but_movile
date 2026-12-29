@@ -131,10 +131,10 @@ class LyricsRepository(
     /** Timed lyrics from either source go before the plain text of any. */
     private fun ask(track: Track): LyricsResult {
         val lrclib = runCatching { fetch(track) }
-            .onFailure { Log.d(TAG, "LRCLIB falló para ${track.id}: ${it.message}") }
+            .onFailure { Log.d(TAG, "LRCLIB failed for ${track.id}: ${it.message}") }
         lrclib.getOrNull()?.takeIf { it.isSynced }?.let { return LyricsResult.Found(it) }
         val own = runCatching { youtube(track.id, track.durationSeconds) }
-            .onFailure { Log.d(TAG, "YouTube Music falló para ${track.id}: ${it.message}") }
+            .onFailure { Log.d(TAG, "YouTube Music failed for ${track.id}: ${it.message}") }
         val best = own.getOrNull()?.takeIf { it.isSynced } ?: lrclib.getOrNull() ?: own.getOrNull()
         return when {
             best != null -> LyricsResult.Found(best)
@@ -157,7 +157,7 @@ class LyricsRepository(
             directory.mkdirs()
             file.writeText(lyrics.toJson().toString())
             trim()
-        }.onFailure { Log.d(TAG, "No se pudo guardar la letra de $id: ${it.message}") }
+        }.onFailure { Log.d(TAG, "Could not save the lyrics of $id: ${it.message}") }
     }
 
     /** Forgets the oldest lyrics past [MAX_FILES], never those of a downloaded song. */

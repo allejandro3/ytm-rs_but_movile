@@ -202,7 +202,7 @@ fun CollectionCard(
             ) {
                 Text(
                     text = when (collection.type) {
-                        CollectionType.ALBUM -> "ÁLBUM"
+                        CollectionType.ALBUM -> "ALBUM"
                         CollectionType.MIX -> "MIX"
                         CollectionType.PLAYLIST -> "PLAYLIST"
                     },
@@ -251,7 +251,7 @@ fun SectionHeader(
         )
         if (onAction != null) {
             TextButton(onClick = onAction) {
-                Text(actionLabel ?: "Ver todo")
+                Text(actionLabel ?: "See all")
             }
         }
     }
@@ -324,7 +324,7 @@ fun ErrorState(
         Button(onClick = onRetry) {
             Icon(Icons.Rounded.Refresh, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Reintentar")
+            Text("Retry")
         }
     }
 }
@@ -388,14 +388,14 @@ fun MiniPlayer(
                 IconButton(onClick = onToggle) {
                     Icon(
                         if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pausar" else "Reproducir",
+                        contentDescription = if (state.isPlaying) "Pause" else "Play",
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 IconButton(onClick = onNext) {
                     Icon(
                         Icons.Rounded.SkipNext,
-                        contentDescription = "Siguiente",
+                        contentDescription = "Next",
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }

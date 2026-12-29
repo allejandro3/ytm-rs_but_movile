@@ -110,14 +110,14 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
             }
-            Text("Ajustes", style = MaterialTheme.typography.titleLarge)
+            Text("Settings", style = MaterialTheme.typography.titleLarge)
         }
 
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
-                SettingsSection("Cuenta")
+                SettingsSection("Account")
                 if (account == null && guest) {
                     Row(
                         Modifier
@@ -133,33 +133,33 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Invitado", style = MaterialTheme.typography.titleSmall)
+                            Text("Guest", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Perfil local · todo se guarda en este teléfono",
+                                "Local profile · everything is stored on this phone",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     SettingsAction(
-                        title = "Iniciar sesión con Google",
-                        subtitle = "Inicio personalizado y contenido que necesita cuenta.",
+                        title = "Sign in with Google",
+                        subtitle = "Personalized Home and content that requires an account.",
                         onClick = onLogin,
                     )
                     SettingsAction(
-                        title = "Salir del modo invitado",
-                        subtitle = "Vuelve al estado sin perfil. La biblioteca y las descargas se conservan.",
+                        title = "Leave guest mode",
+                        subtitle = "Goes back to having no profile. The library and downloads are kept.",
                         onClick = onGuestLogout,
                     )
                 } else if (account == null) {
                     SettingsAction(
-                        title = "Iniciar sesión con Google",
-                        subtitle = "Inicio personalizado y contenido que necesita cuenta. Se pega la sesión del navegador.",
+                        title = "Sign in with Google",
+                        subtitle = "Personalized Home and content that requires an account. You paste the browser session.",
                         onClick = onLogin,
                     )
                     SettingsAction(
-                        title = "Entrar como invitado",
-                        subtitle = "Sin cuenta: la biblioteca y el Inicio se guardan solo en este teléfono.",
+                        title = "Continue as guest",
+                        subtitle = "No account: the library and Home are stored only on this phone.",
                         onClick = onGuestLogin,
                     )
                 } else {
@@ -191,28 +191,28 @@ fun SettingsScreen(
                             Text(account.name, style = MaterialTheme.typography.titleSmall)
                             Text(
                                 if (channelsUi.actingAsBrand) {
-                                    "Sesión iniciada · canal de marca"
+                                    "Signed in · brand channel"
                                 } else {
-                                    "Sesión iniciada"
+                                    "Signed in"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = onLogout) { Text("Salir") }
+                        TextButton(onClick = onLogout) { Text("Sign out") }
                     }
                     SettingsAction(
-                        title = "Canal de YouTube Music",
-                        subtitle = "Tu canal propio y los canales de marca de tu cuenta de Google.",
+                        title = "YouTube Music channel",
+                        subtitle = "Your own channel and the brand channels of your Google account.",
                         onClick = { showChannels = true },
                     )
                 }
             }
 
             item {
-                SettingsSection("Apariencia")
+                SettingsSection("Appearance")
                 Text(
-                    "Tema",
+                    "Theme",
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -222,7 +222,7 @@ fun SettingsScreen(
                         .padding(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf("system" to "Sistema", "dark" to "Oscuro", "light" to "Claro").forEach { (value, label) ->
+                    listOf("system" to "System", "dark" to "Dark", "light" to "Light").forEach { (value, label) ->
                         FilterChip(
                             selected = themeMode == value,
                             onClick = { onThemeMode(value) },
@@ -232,7 +232,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.size(14.dp))
                 Text(
-                    "Color de acento",
+                    "Accent color",
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -266,7 +266,7 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Reproducción")
+                SettingsSection("Playback")
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -275,12 +275,12 @@ fun SettingsScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Reproducir canciones similares automáticamente",
+                            "Automatically play similar songs",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "Al llegar a la última canción de la cola, la radio de YouTube Music " +
-                                "sigue añadiendo canciones parecidas en lugar de parar.",
+                            "When the queue reaches its last song, YouTube Music radio " +
+                                "keeps adding similar songs instead of stopping.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -293,7 +293,7 @@ fun SettingsScreen(
                 HorizontalDivider()
                 SettingsSection("Audio")
                 Text(
-                    "Velocidad de reproducción",
+                    "Playback speed",
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -319,8 +319,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Ecualizador", style = MaterialTheme.typography.titleSmall)
-                        Text("Activar efectos de ecualización de audio.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Equalizer", style = MaterialTheme.typography.titleSmall)
+                        Text("Enable audio equalizer effects.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = equalizerEnabled, onCheckedChange = onEqualizerEnabled)
                 }
@@ -329,15 +329,15 @@ fun SettingsScreen(
                     // device with none says so instead of showing buttons that do nothing.
                     if (equalizerPresets.isEmpty()) {
                         Text(
-                            text = "Este dispositivo no tiene preajustes de ecualizador. " +
-                                "Aparecerán aquí cuando empiece a sonar una canción, si los tiene.",
+                            text = "This device has no equalizer presets. " +
+                                "They will show up here once a song starts playing, if it has any.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                         )
                     } else {
                         Text(
-                            "Preajuste del ecualizador",
+                            "Equalizer preset",
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                         )
@@ -364,14 +364,14 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Normalización de volumen", style = MaterialTheme.typography.titleSmall)
-                        Text("Iguala el volumen de las canciones según lo que YouTube mide de cada una.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Volume normalization", style = MaterialTheme.typography.titleSmall)
+                        Text("Evens out song volume based on YouTube's measurement of each one.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = loudnessNormalization, onCheckedChange = onLoudnessNormalization)
                 }
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Contenido")
+                SettingsSection("Content")
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -379,14 +379,14 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Filtrar contenido explícito", style = MaterialTheme.typography.titleSmall)
-                        Text("Saca de las listas y de la radio las canciones marcadas como explícitas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Filter explicit content", style = MaterialTheme.typography.titleSmall)
+                        Text("Removes songs marked as explicit from lists and radio.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = filterExplicit, onCheckedChange = onFilterExplicit)
                 }
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Descargas")
+                SettingsSection("Downloads")
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -394,8 +394,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Guardar copia en Música", style = MaterialTheme.typography.titleSmall)
-                        Text("Cada descarga nueva se copia también en Música/Aeri: la ven otros reproductores y sigue ahí si desinstalas la app. Ocupa el doble.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Save a copy to Music", style = MaterialTheme.typography.titleSmall)
+                        Text("Each new download is also copied to Music/Aeri: other players can see it and it stays if you uninstall the app. It takes twice the space.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = exportDownloads, onCheckedChange = onExportDownloads)
                 }
@@ -404,39 +404,39 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Datos")
+                SettingsSection("Data")
                 SettingsAction(
-                    title = "Borrar búsquedas recientes",
-                    subtitle = "Elimina el historial del buscador.",
+                    title = "Clear recent searches",
+                    subtitle = "Deletes the search history.",
                     onClick = onClearSearches,
                 )
                 SettingsAction(
-                    title = "Borrar biblioteca local",
-                    subtitle = "Me gusta, recientes, playlists guardadas y descargas.",
+                    title = "Clear local library",
+                    subtitle = "Liked songs, recents, saved playlists and downloads.",
                     onClick = { confirmClear = true },
                 )
             }
 
             item {
                 HorizontalDivider()
-                SettingsSection("Acerca de")
-                SettingsInfo("Aeri Mobile", "Versión ${BuildConfig.VERSION_NAME}")
+                SettingsSection("About")
+                SettingsInfo("Aeri Mobile", "Version ${BuildConfig.VERSION_NAME}")
                 SettingsInfo(
-                    "Motor de música",
-                    "NewPipeExtractor (GPL-3.0). Búsqueda, álbumes, playlists y audio de YouTube Music.",
+                    "Music engine",
+                    "NewPipeExtractor (GPL-3.0). YouTube Music search, albums, playlists and audio.",
                 )
                 SettingsInfo(
-                    "Inspirado en Aeri",
-                    "El cliente de escritorio de YouTube Music de grapedjuice (antes ytm-rs), " +
-                        "también GPL-3.0. Esta es una app aparte, no una versión oficial suya.",
+                    "Inspired by Aeri",
+                    "grapedjuice's YouTube Music desktop client (formerly ytm-rs), " +
+                        "also GPL-3.0. This is a separate app, not an official version of it.",
                 )
                 SettingsInfo(
-                    "Aviso",
-                    "Esta app no está afiliada a YouTube ni a Google. Usa datos públicos de YouTube Music. El inicio de sesión es opcional y solo se guarda en este dispositivo.",
+                    "Notice",
+                    "This app is not affiliated with YouTube or Google. It uses public YouTube Music data. Signing in is optional and is only stored on this device.",
                 )
                 Spacer(Modifier.size(18.dp))
                 Text(
-                    "Hecho con cariño para escuchar música sin un navegador de fondo.",
+                    "Made with care to listen to music without a browser in the background.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -448,18 +448,18 @@ fun SettingsScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("¿Borrar la biblioteca local?") },
-            text = { Text("Se eliminarán en este dispositivo tus Me gusta, canciones recientes, playlists guardadas y canciones descargadas.") },
+            title = { Text("Clear the local library?") },
+            text = { Text("Your liked songs, recent songs, saved playlists and downloaded songs will be deleted from this device.") },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onClearAll()
                         confirmClear = false
                     },
-                ) { Text("Borrar") }
+                ) { Text("Clear") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancelar") }
+                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
             },
         )
     }
@@ -467,14 +467,14 @@ fun SettingsScreen(
     if (showChannels) {
         AlertDialog(
             onDismissRequest = { showChannels = false },
-            title = { Text("Canales de la cuenta") },
+            title = { Text("Account channels") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     if (channelsUi.loading) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Consultando los canales de tu cuenta…",
+                            "Looking up your account's channels…",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -486,7 +486,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                         Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = onLoadChannels) { Text("Reintentar") }
+                        TextButton(onClick = onLoadChannels) { Text("Retry") }
                     }
                     channelsUi.channels.forEach { channel ->
                         Row(
@@ -504,7 +504,7 @@ fun SettingsScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(channel.name, style = MaterialTheme.typography.titleSmall)
                                 val detail = buildString {
-                                    if (channel.isBrand) append("Canal de marca")
+                                    if (channel.isBrand) append("Brand channel")
                                     channel.handle?.let {
                                         if (isNotEmpty()) append(" · ")
                                         append(it)
@@ -525,12 +525,12 @@ fun SettingsScreen(
                         HorizontalDivider()
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            "Inicio de sesión de Google",
+                            "Google sign-in",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "Si has iniciado sesión con más de una cuenta de Google, elige con " +
-                                "cuál actúa la app.",
+                            "If you are signed in to more than one Google account, choose which " +
+                                "one the app acts as.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -540,7 +540,7 @@ fun SettingsScreen(
                                 FilterChip(
                                     selected = channelsUi.authUser == index,
                                     onClick = { onSelectAuthUser(index) },
-                                    label = { Text("Cuenta ${index + 1}") },
+                                    label = { Text("Account ${index + 1}") },
                                 )
                             }
                         }
@@ -548,7 +548,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showChannels = false }) { Text("Hecho") }
+                TextButton(onClick = { showChannels = false }) { Text("Done") }
             },
         )
     }

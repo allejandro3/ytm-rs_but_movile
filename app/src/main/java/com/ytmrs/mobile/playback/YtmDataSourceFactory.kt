@@ -71,7 +71,7 @@ class YtmDataSourceFactory(
             }
         } else {
             val videoId = dataSpec.uri.lastPathSegment
-                ?: throw IOException("Falta el id del vídeo")
+                ?: throw IOException("Missing video id")
             val local: File? = downloads.fileFor(videoId)
             if (local != null) {
                 dataSpec.withUri(Uri.fromFile(local))
@@ -174,7 +174,7 @@ class YtmDataSourceFactory(
             try {
                 if (prefetching.get() != videoId) return@execute
                 val resolved = runCatching { repository.resolveResolvedAudioBlocking(videoId) }
-                    .onFailure { Log.d(TAG, "Prefetch de $videoId: ${it.message}") }
+                    .onFailure { Log.d(TAG, "Prefetch of $videoId: ${it.message}") }
                     .getOrNull() ?: return@execute
                 if (resolved.mimeType == AudioClient.HLS_MIME) return@execute
                 if (prefetching.get() != videoId) return@execute
@@ -210,7 +210,7 @@ class YtmDataSourceFactory(
                 remaining -= read
             }
         } catch (error: Exception) {
-            Log.d(TAG, "Prefetch de $videoId (${start}B): ${error.message}")
+            Log.d(TAG, "Prefetch of $videoId (${start}B): ${error.message}")
         } finally {
             runCatching { source.close() }
         }

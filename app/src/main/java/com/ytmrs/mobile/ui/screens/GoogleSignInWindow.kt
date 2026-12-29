@@ -77,10 +77,10 @@ fun GoogleSignInWindow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, contentDescription = "Cerrar inicio de sesión")
+                Icon(Icons.Rounded.Close, contentDescription = "Close sign-in")
             }
             Column(Modifier.weight(1f)) {
-                Text("Iniciar sesión con Google", style = MaterialTheme.typography.titleMedium)
+                Text("Sign in with Google", style = MaterialTheme.typography.titleMedium)
                 // Whose page this is: nobody should type a password without seeing it.
                 Text(
                     host,

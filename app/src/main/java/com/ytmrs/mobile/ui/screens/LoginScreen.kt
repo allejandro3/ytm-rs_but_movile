@@ -93,12 +93,12 @@ fun LoginScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
             }
             Column(Modifier.weight(1f)) {
-                Text("Iniciar sesión", style = MaterialTheme.typography.titleLarge)
+                Text("Sign in", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Cuenta de Google o modo invitado",
+                    "Google account or guest mode",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -171,15 +171,15 @@ private fun GoogleAccountSection(
             },
             onFailure = {
                 unchecked = session
-                error = "No se pudo comprobar la sesión (¿sin conexión?). " +
-                    "Puedes guardarla igualmente."
+                error = "Could not verify the session (offline?). " +
+                    "You can save it anyway."
             },
         )
     }
 
     LaunchedEffect(captured) {
         captured?.let {
-            check(it, "YouTube no reconoció la sesión. Vuelve a iniciarla o pega las cookies.")
+            check(it, "YouTube did not recognize the session. Sign in again or paste the cookies.")
         }
     }
 
@@ -194,14 +194,14 @@ private fun GoogleAccountSection(
     }
 
     Text(
-        "Con tu cuenta de Google",
+        "With your Google account",
         style = MaterialTheme.typography.titleMedium,
     )
     Spacer(Modifier.height(6.dp))
     Text(
-        "El Inicio se personaliza según lo que escuchas y se abren las canciones que necesitan " +
-            "cuenta. Se abre la página de Google dentro de la app, que solo guarda la sesión " +
-            "de YouTube, nunca tu contraseña.",
+        "Home is personalized based on what you listen to, and songs that require " +
+            "an account become playable. Google's page opens inside the app, which only stores the " +
+            "YouTube session, never your password.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -211,11 +211,11 @@ private fun GoogleAccountSection(
         enabled = !checking,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(if (checking) "Comprobando…" else "Iniciar sesión con Google")
+        Text(if (checking) "Checking…" else "Sign in with Google")
     }
     Spacer(Modifier.height(18.dp))
     Text(
-        "¿Google no te deja entrar ahí? Trae la sesión de tu navegador",
+        "Google won't let you sign in there? Bring your browser session",
         style = MaterialTheme.typography.titleSmall,
     )
     Spacer(Modifier.height(14.dp))
@@ -230,44 +230,44 @@ private fun GoogleAccountSection(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                if (showDesktop) "Desde un ordenador" else "Desde el móvil",
+                if (showDesktop) "From a computer" else "From your phone",
                 style = MaterialTheme.typography.titleSmall,
             )
             if (showDesktop) {
-                Step(1, "En el ordenador, abre music.youtube.com e inicia sesión con tu cuenta.")
+                Step(1, "On your computer, open music.youtube.com and sign in to your account.")
                 Step(
                     2,
-                    "Pulsa F12 y ve a la pestaña Red (Network). Recarga la página para que " +
-                        "aparezcan las peticiones.",
+                    "Press F12 and go to the Network tab. Reload the page so the " +
+                        "requests show up.",
                 )
                 Step(
                     3,
-                    "Abre una petición a music.youtube.com y copia la cabecera «Cookie» de los " +
-                        "encabezados de la solicitud.",
+                    "Open a request to music.youtube.com and copy the “Cookie” header from the " +
+                        "request headers.",
                 )
-                Step(4, "Pasa ese texto al teléfono con una nota y pégalo aquí abajo.")
+                Step(4, "Send that text to your phone with a note and paste it below.")
             } else {
                 Step(
                     1,
-                    "Instala Firefox para Android desde Play Store. Chrome para Android no " +
-                        "admite extensiones, así que no sirve para este paso.",
+                    "Install Firefox for Android from the Play Store. Chrome for Android does not " +
+                        "support extensions, so it won't work for this step.",
                 )
                 Step(
                     2,
-                    "Añade la extensión Cookie-Editor (gratuita y de código abierto) desde " +
-                        "addons.mozilla.org. Las cookies de sesión están ocultas al navegador, " +
-                        "pero la extensión sí puede leerlas.",
+                    "Add the Cookie-Editor extension (free and open source) from " +
+                        "addons.mozilla.org. Session cookies are hidden from the browser, " +
+                        "but the extension can read them.",
                 )
                 Step(
                     3,
-                    "Abre music.youtube.com en Firefox e inicia sesión con tu cuenta.",
+                    "Open music.youtube.com in Firefox and sign in to your account.",
                 )
                 Step(
                     4,
-                    "Con esa página abierta, abre Cookie-Editor y elige Exportar → Header string " +
-                        "(también vale JSON).",
+                    "With that page open, open Cookie-Editor and choose Export → Header string " +
+                        "(JSON works too).",
                 )
-                Step(5, "Copia todo el texto y pégalo aquí abajo.")
+                Step(5, "Copy all the text and paste it below.")
             }
         }
     }
@@ -276,8 +276,8 @@ private fun GoogleAccountSection(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
     ) {
         Text(
-            if (showDesktop) "Ver los pasos para el móvil"
-            else "Prefiero usar un ordenador",
+            if (showDesktop) "Show the steps for the phone"
+            else "I'd rather use a computer",
         )
     }
     Spacer(Modifier.height(6.dp))
@@ -292,7 +292,7 @@ private fun GoogleAccountSection(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 120.dp),
-        label = { Text("Cookie o exportación de Cookie-Editor") },
+        label = { Text("Cookie or Cookie-Editor export") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         isError = error != null,
         minLines = 4,
@@ -310,7 +310,7 @@ private fun GoogleAccountSection(
         // The check failed for a reason other than "these cookies are wrong" (or YouTube
         // itself did not recognise them): let the user keep the session anyway.
         TextButton(onClick = { unchecked?.let(onLoggedIn) }) {
-            Text("Guardar sin comprobar")
+            Text("Save without checking")
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -318,7 +318,7 @@ private fun GoogleAccountSection(
         onClick = {
             val clip = clipboard.getText()?.text?.trim().orEmpty()
             if (clip.isBlank()) {
-                error = "El portapapeles está vacío: copia primero las cookies."
+                error = "The clipboard is empty: copy the cookies first."
             } else {
                 text = clip
                 error = null
@@ -327,7 +327,7 @@ private fun GoogleAccountSection(
         },
         enabled = !checking,
     ) {
-        Text("Pegar del portapapeles")
+        Text("Paste from clipboard")
     }
     Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -336,15 +336,15 @@ private fun GoogleAccountSection(
                 val session = normalizePastedCookies(text)
                 when {
                     session == null -> error =
-                        "Pega la cabecera Cookie o el JSON exportado por Cookie-Editor."
+                        "Paste the Cookie header or the JSON exported by Cookie-Editor."
                     !looksLikeSession(session) -> error =
-                        "Esa cabecera no contiene cookies de sesión de YouTube (SID/HSID " +
-                            "y SAPISID)."
+                        "That header does not contain YouTube session cookies (SID/HSID " +
+                            "and SAPISID)."
                     else -> scope.launch {
                         check(
                             session,
-                            "YouTube no reconoció estas cookies. Vuelve a exportarlas con " +
-                                "music.youtube.com abierto y la sesión iniciada.",
+                            "YouTube did not recognize these cookies. Export them again with " +
+                                "music.youtube.com open and signed in.",
                         )
                     }
                 }
@@ -359,9 +359,9 @@ private fun GoogleAccountSection(
                     strokeWidth = 2.dp,
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("Comprobando…")
+                Text("Checking…")
             } else {
-                Text("Guardar sesión")
+                Text("Save session")
             }
         }
         Spacer(Modifier.width(8.dp))
@@ -373,13 +373,13 @@ private fun GoogleAccountSection(
             },
             enabled = !checking,
         ) {
-            Text("Limpiar")
+            Text("Clear")
         }
     }
     Spacer(Modifier.height(10.dp))
     Text(
-        "Pega las cookies solo en esta pantalla: quien tenga ese texto puede entrar en tu " +
-            "cuenta. Si caducan y el Inicio deja de salir personalizado, vuelve a exportarlas.",
+        "Paste the cookies only on this screen: anyone with that text can get into your " +
+            "account. If they expire and Home stops being personalized, export them again.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -389,13 +389,13 @@ private fun GoogleAccountSection(
 @Composable
 private fun GuestSection(onContinueAsGuest: () -> Unit) {
     Text(
-        "Sin cuenta de Google",
+        "Without a Google account",
         style = MaterialTheme.typography.titleMedium,
     )
     Spacer(Modifier.height(6.dp))
     Text(
-        "Entra como invitado y usa la app solo con lo que se guarda en este teléfono: tu " +
-            "biblioteca, lo que escuchas y el último Inicio que se cargó.",
+        "Enter as a guest and use the app with only what is stored on this phone: your " +
+            "library, what you listen to and the last Home that loaded.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -404,12 +404,12 @@ private fun GuestSection(onContinueAsGuest: () -> Unit) {
         onClick = onContinueAsGuest,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text("Entrar como invitado")
+        Text("Continue as guest")
     }
     Spacer(Modifier.height(10.dp))
     Text(
-        "El feed se guarda en el teléfono: al volver a abrir la app, aunque no haya conexión, " +
-            "sigue ahí. Puedes iniciar sesión con Google cuando quieras desde Ajustes.",
+        "The feed is saved on the phone: when you reopen the app, even without a connection, " +
+            "it is still there. You can sign in with Google whenever you want from Settings.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

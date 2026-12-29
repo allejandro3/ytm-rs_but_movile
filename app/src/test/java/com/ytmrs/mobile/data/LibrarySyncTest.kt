@@ -19,7 +19,7 @@ class LibrarySyncTest {
             sent.body?.optString("browseId") == "VLLM" && accountLikes != "ERROR" ->
                 """{"contents":{"twoColumnBrowseResultsRenderer":{
                    "tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
-                     {"musicResponsiveHeaderRenderer":{"title":{"runs":[{"text":"Me gusta"}]}}}]}}}}],
+                     {"musicResponsiveHeaderRenderer":{"title":{"runs":[{"text":"Liked Music"}]}}}]}}}}],
                    "secondaryContents":{"sectionListRenderer":{"contents":[
                      {"musicPlaylistShelfRenderer":{"contents":[$accountLikes]}}]}}}}}"""
             sent.path.startsWith("like/") -> """{"status":"STATUS_SUCCEEDED"}"""

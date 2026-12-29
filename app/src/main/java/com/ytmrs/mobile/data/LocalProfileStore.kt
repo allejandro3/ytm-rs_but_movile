@@ -23,7 +23,7 @@ class LocalProfileStore(context: Context) {
     val active: StateFlow<Boolean> = _active.asStateFlow()
 
     /** Name shown in Settings while the app runs as a guest. */
-    val displayName: String = "Invitado"
+    val displayName: String = "Guest"
 
     fun activate() {
         sp.edit().putBoolean(KEY_GUEST, true).apply()

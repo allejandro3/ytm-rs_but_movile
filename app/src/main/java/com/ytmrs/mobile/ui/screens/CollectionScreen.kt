@@ -100,12 +100,12 @@ fun CollectionScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
             }
             Text(
                 text = when {
-                    state.editable -> "Mi playlist"
-                    detail?.type == CollectionType.ALBUM -> "Álbum"
+                    state.editable -> "My playlist"
+                    detail?.type == CollectionType.ALBUM -> "Album"
                     detail?.type == CollectionType.MIX -> "Mix"
                     else -> "Playlist"
                 },
@@ -138,10 +138,10 @@ fun CollectionScreen(
                                 else -> Icons.Rounded.Download
                             },
                             contentDescription = when {
-                                downloading > 0 -> "Cancelar descargas"
-                                downloaded == downloadable.size -> "Eliminar descargas"
-                                downloaded > 0 -> "Descargar las canciones que faltan"
-                                else -> "Descargar para escuchar sin conexión"
+                                downloading > 0 -> "Cancel downloads"
+                                downloaded == downloadable.size -> "Delete downloads"
+                                downloaded > 0 -> "Download the missing songs"
+                                else -> "Download for offline listening"
                             },
                             tint = when {
                                 downloading > 0 -> MaterialTheme.colorScheme.error
@@ -155,14 +155,14 @@ fun CollectionScreen(
                     IconButton(onClick = { renaming = true }) {
                         Icon(
                             Icons.Rounded.Edit,
-                            contentDescription = "Editar playlist",
+                            contentDescription = "Edit playlist",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { confirmingDelete = true }) {
                         Icon(
                             Icons.Rounded.Delete,
-                            contentDescription = "Eliminar playlist",
+                            contentDescription = "Delete playlist",
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -170,7 +170,7 @@ fun CollectionScreen(
                     IconButton(onClick = viewModel::toggleSave) {
                         Icon(
                             if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                            contentDescription = if (isSaved) "Quitar de la biblioteca" else "Guardar",
+                            contentDescription = if (isSaved) "Remove from library" else "Save",
                             tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -184,12 +184,12 @@ fun CollectionScreen(
                 var name by remember(detail.title) { mutableStateOf(detail.title) }
                 AlertDialog(
                     onDismissRequest = { renaming = false },
-                    title = { Text("Editar playlist") },
+                    title = { Text("Edit playlist") },
                     text = {
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Nombre de la playlist") },
+                            label = { Text("Playlist name") },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                         )
@@ -201,25 +201,25 @@ fun CollectionScreen(
                                 renaming = false
                             },
                             enabled = name.isNotBlank(),
-                        ) { Text("Guardar") }
+                        ) { Text("Save") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { renaming = false }) { Text("Cancelar") }
+                        TextButton(onClick = { renaming = false }) { Text("Cancel") }
                     },
                 )
             }
             if (confirmingDelete) {
                 AlertDialog(
                     onDismissRequest = { confirmingDelete = false },
-                    title = { Text("¿Eliminar playlist?") },
+                    title = { Text("Delete playlist?") },
                     text = {
                         Text(
                             "\"${detail?.title.orEmpty()}\" " + when {
                                 state.localId == null ->
-                                    "se borrará de tu cuenta de YouTube Music. No se puede deshacer."
-                                state.mirrored -> "se eliminará de este teléfono. También se " +
-                                    "borrará de tu cuenta de YouTube Music."
-                                else -> "se eliminará de este teléfono."
+                                    "will be deleted from your YouTube Music account. This can't be undone."
+                                state.mirrored -> "will be deleted from this phone. It will also be " +
+                                    "deleted from your YouTube Music account."
+                                else -> "will be deleted from this phone."
                             },
                         )
                     },
@@ -229,10 +229,10 @@ fun CollectionScreen(
                                 confirmingDelete = false
                                 onDelete()
                             },
-                        ) { Text("Eliminar") }
+                        ) { Text("Delete") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { confirmingDelete = false }) { Text("Cancelar") }
+                        TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") }
                     },
                 )
             }
@@ -249,7 +249,7 @@ fun CollectionScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = state.error ?: "Error al cargar la playlist.",
+                        text = state.error ?: "Error loading the playlist.",
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
                     )
@@ -264,10 +264,10 @@ fun CollectionScreen(
                                 onBack()
                             },
                         ) {
-                            Text("Quitar de la biblioteca")
+                            Text("Remove from library")
                         }
                         OutlinedButton(onClick = onBack) {
-                            Text("Volver")
+                            Text("Back")
                         }
                     }
                 }
@@ -321,14 +321,14 @@ fun CollectionScreen(
                             Button(onClick = { onPlay(detail.tracks, 0) }) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Reproducir")
+                                Text("Play")
                             }
                             OutlinedButton(
                                 onClick = { onPlay(detail.tracks.shuffled(), 0) },
                             ) {
                                 Icon(Icons.Rounded.Shuffle, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Aleatorio")
+                                Text("Shuffle")
                             }
                         }
                         Spacer(Modifier.height(12.dp))
@@ -357,7 +357,7 @@ fun CollectionScreen(
                                         IconButton(onClick = { viewModel.moveTrack(index, index - 1) }) {
                                             Icon(
                                                 Icons.Rounded.ArrowUpward,
-                                                contentDescription = "Mover arriba",
+                                                contentDescription = "Move up",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -367,7 +367,7 @@ fun CollectionScreen(
                                         IconButton(onClick = { viewModel.moveTrack(index, index + 1) }) {
                                             Icon(
                                                 Icons.Rounded.ArrowDownward,
-                                                contentDescription = "Mover abajo",
+                                                contentDescription = "Move down",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -376,7 +376,7 @@ fun CollectionScreen(
                                     IconButton(onClick = { onRemoveSong(index) }) {
                                         Icon(
                                             Icons.Rounded.Close,
-                                            contentDescription = "Quitar de la playlist",
+                                            contentDescription = "Remove from playlist",
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }

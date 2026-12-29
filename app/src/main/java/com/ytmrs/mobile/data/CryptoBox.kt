@@ -52,7 +52,7 @@ object CryptoBox {
             )
             String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES), Charsets.UTF_8)
         } catch (error: Exception) {
-            Log.w(TAG, "Las cookies guardadas ya no se pueden descifrar: ${error.message}")
+            Log.w(TAG, "The stored cookies can no longer be decrypted: ${error.message}")
             null
         }
     }

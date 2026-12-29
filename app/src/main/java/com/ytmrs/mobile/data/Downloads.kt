@@ -160,7 +160,7 @@ class DownloadManager(
         runCatching {
             val resolved = repository.resolveDownloadAudioBlocking(track.id)
             if (resolved.mimeType == AudioClient.HLS_MIME) {
-                throw IOException("Este directo no se puede descargar.")
+                throw IOException("This live stream can't be downloaded.")
             }
             val request = Request.Builder()
                 .url(resolved.url)
@@ -171,7 +171,7 @@ class DownloadManager(
             try {
                 call.execute().use { response ->
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                    val body = response.body ?: throw IOException("Respuesta vacía")
+                    val body = response.body ?: throw IOException("Empty response")
                     val length = body.contentLength().takeIf { it > 0 }
                     var readTotal = 0L
                     var lastPercent = 0
@@ -181,7 +181,7 @@ class DownloadManager(
                             while (true) {
                                 // isActive catches coroutine cancellation; the call itself is
                                 // cancelled below, because a blocking read ignores the coroutine.
-                                if (!isActive || wasCancelled(track.id)) throw IOException("Cancelada")
+                                if (!isActive || wasCancelled(track.id)) throw IOException("Cancelled")
                                 val read = input.read(buffer)
                                 if (read < 0) break
                                 output.write(buffer, 0, read)
@@ -234,7 +234,7 @@ class DownloadManager(
                 }
             }
             .onFailure { error ->
-                Log.d(LIBRARY_TAG, "Descarga de ${track.id} falló: $error")
+                Log.d(LIBRARY_TAG, "Download of ${track.id} failed: $error")
                 activeCalls.remove(track.id)
                 if (cancelCleanup(track.id)) {
                     discardFiles(track.id)
@@ -368,7 +368,7 @@ class DownloadManager(
                 val musicDir = File(music, "Aeri")
                 musicDir.mkdirs()
                 val destFile = File(musicDir, displayName)
-                // Before the app was renamed they went to Música/YTM.
+                // Before the app was renamed they went to Music/YTM.
                 if (listOf(destFile, File(music, "YTM/$displayName")).any { it.length() > 0 }) {
                     return ExportResult.ALREADY_THERE
                 }
@@ -432,7 +432,7 @@ class DownloadManager(
                 }
             }
             file.writeBytes(out.toByteArray())
-        }.onFailure { Log.d(LIBRARY_TAG, "Etiquetas de ${file.name} fallaron: ${it.message}") }
+        }.onFailure { Log.d(LIBRARY_TAG, "Tagging ${file.name} failed: ${it.message}") }
     }
 
     /** One MP4 atom: its four-letter name and where it sits. */
@@ -556,7 +556,7 @@ class DownloadManager(
     }
 }
 
-/** "Artista - Canción.m4a" without what a file name cannot hold ("AC/DC" is not a folder). */
+/** "Artist - Song.m4a" without what a file name cannot hold ("AC/DC" is not a folder). */
 fun exportFileName(artist: String, title: String): String =
     "$artist - $title".replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().take(120) + ".m4a"
 

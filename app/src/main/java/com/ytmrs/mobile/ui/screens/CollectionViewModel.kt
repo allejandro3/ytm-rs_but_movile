@@ -85,7 +85,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
                 .onFailure { error ->
                     if (currentUrl == url) {
                         _state.value = CollectionUiState(
-                            error = error.message ?: "No se pudo cargar esta colección.",
+                            error = error.message ?: "Could not load this collection.",
                         )
                     }
                 }
@@ -102,7 +102,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
                 val playlist = list.firstOrNull { it.id == id } ?: run {
                     // Deleted while it was open: there is nothing left to show.
                     if (currentUrl != null) {
-                        _state.value = CollectionUiState(error = "Esta playlist ya no existe.")
+                        _state.value = CollectionUiState(error = "This playlist no longer exists.")
                     }
                     return@collect
                 }
@@ -111,7 +111,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
                     detail = PlaylistDetail(
                         url = playlist.url,
                         title = playlist.name,
-                        subtitle = "Mi playlist",
+                        subtitle = "My playlist",
                         thumbnail = playlist.tracks.firstOrNull()?.thumbnail,
                         type = CollectionType.PLAYLIST,
                         tracks = playlist.tracks,
@@ -247,7 +247,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
         val url = currentUrl
         viewModelScope.launch {
             if (edits.withLock { change() }) return@launch
-            _notices.emit("Tu cuenta de YouTube Music no ha aceptado el cambio.")
+            _notices.emit("Your YouTube Music account did not accept the change.")
             if (url != null && currentUrl == url && _state.value.localId == null) {
                 load(url, force = true)
             }
