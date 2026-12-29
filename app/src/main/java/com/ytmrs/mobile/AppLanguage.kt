@@ -9,7 +9,8 @@ import androidx.annotation.StringRes
 import java.util.Locale
 
 /**
- * The language of everything the app shows: English (`values/`) or Spanish (`values-es/`).
+ * The language of everything the app shows: English (`values/`) or Spanish, from Spain
+ * (`values-es-rES/`) or Mexico (`values-es-rMX/`).
  * Logs and internal errors stay in English.
  *
  * It follows the phone unless one is chosen: in the system's per-app language settings from
@@ -28,7 +29,7 @@ object AppLanguage {
     }
 
     /**
-     * Chooses "en" or "es", or null to follow the phone again. From Android 13 the system
+     * Chooses "en", "es-ES" or "es-MX", or null to follow the phone again. From Android 13 the system
      * recreates the activities by itself; before it, the caller has to recreate its own.
      */
     fun set(context: Context, tag: String?) {

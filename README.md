@@ -88,7 +88,7 @@ You can download the built APK directly by clicking [Download APK (latest versio
   channels (Settings › Account › YouTube Music channel), like the desktop client. Each channel has
   its own library and history, so Home reloads when you switch; you can also choose which of the
   signed-in Google accounts the app acts as.
-- **Languages**: English and Spanish. The app follows the phone's language; from Android 13 it can
+- **Languages**: English, Spanish (Spain) and Spanish (Mexico). The app follows the phone's language; from Android 13 it can
   also be picked in the system settings (Apps › Aeri Mobile › Language). Logs are in English.
 - **Settings**: system/dark/light theme, six accent colors, Google account and local data removal.
 
