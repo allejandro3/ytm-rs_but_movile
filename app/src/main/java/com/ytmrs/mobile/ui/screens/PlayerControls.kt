@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -49,9 +51,9 @@ fun SleepTimerButton(
                 imageVector = if (state.sleepTimerEndOfSong) Icons.Rounded.Bedtime else Icons.Rounded.Timer,
                 contentDescription = when {
                     state.sleepTimerRemainingMinutes > 0 ->
-                        "Timer: ${state.sleepTimerRemainingMinutes} minutes"
-                    state.sleepTimerEndOfSong -> "Timer: at the end of the song"
-                    else -> "Sleep timer"
+                        str(R.string.timer_minutes, state.sleepTimerRemainingMinutes)
+                    state.sleepTimerEndOfSong -> str(R.string.timer_at_the_end_of_the_song)
+                    else -> str(R.string.sleep_timer)
                 },
                 tint = if (active) {
                     MaterialTheme.colorScheme.primary
@@ -78,14 +80,14 @@ fun SleepTimerButton(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Text(
-                text = "Sleep in",
+                text = str(R.string.sleep_in),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
             )
             listOf(15, 30, 45, 60).forEach { minutes ->
                 DropdownMenuItem(
-                    text = { Text("$minutes minutes") },
+                    text = { Text(str(R.string.minutes, minutes)) },
                     onClick = {
                         open = false
                         onStart(minutes)
@@ -94,7 +96,7 @@ fun SleepTimerButton(
             }
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text("At the end of the song") },
+                text = { Text(str(R.string.at_the_end_of_the_song)) },
                 leadingIcon = {
                     if (state.sleepTimerEndOfSong) {
                         Icon(Icons.Rounded.Bedtime, contentDescription = null)
@@ -108,7 +110,7 @@ fun SleepTimerButton(
             if (active) {
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Cancel the timer") },
+                    text = { Text(str(R.string.cancel_the_timer)) },
                     onClick = {
                         open = false
                         onStop()
@@ -153,20 +155,20 @@ fun AbRepeatButton(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Text(
-                text = "Repeat a section",
+                text = str(R.string.repeat_a_section),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
             )
             DropdownMenuItem(
-                text = { Text("Mark A (where it starts)") },
+                text = { Text(str(R.string.mark_a_where_it_starts)) },
                 onClick = {
                     open = false
                     onMarkA()
                 },
             )
             DropdownMenuItem(
-                text = { Text("Mark B (where it ends)") },
+                text = { Text(str(R.string.mark_b_where_it_ends)) },
                 enabled = state.abRepeatStartMs != null,
                 onClick = {
                     open = false
@@ -176,7 +178,7 @@ fun AbRepeatButton(
             if (active) {
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Remove the section") },
+                    text = { Text(str(R.string.remove_the_section)) },
                     onClick = {
                         open = false
                         onClear()
@@ -186,9 +188,9 @@ fun AbRepeatButton(
             HorizontalDivider()
             Text(
                 text = if (looping) {
-                    "Repeating between the two marks."
+                    str(R.string.repeating_between_the_two_marks)
                 } else {
-                    "Mark A and then B on the song that is playing."
+                    str(R.string.mark_a_and_then_b_on_the_song_that_is_pl)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,5 +1,8 @@
 package com.ytmrs.mobile.data
 
+import android.content.res.Resources
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.util.Log
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
@@ -242,7 +245,7 @@ class InnerTube(
         // The endpoint changed shape or answered without the profile header: the cookies can
         // still be sound, so youtube.com itself gets the last word.
         return if (confirmCookies(trimmed) == true) {
-            Account("Google account", null)
+            Account(str(R.string.google_account), null)
         } else {
             null
         }
@@ -261,7 +264,7 @@ class InnerTube(
         val avatar = header.optJSONObject("accountPhoto").bestThumbUrl()
             ?: header.optJSONObject("accountPhoto")?.optJSONObject("musicThumbnailRenderer")
                 ?.optJSONObject("thumbnail").bestThumbUrl()
-        return Account(name ?: "Google account", avatar)
+        return Account(name ?: str(R.string.google_account), avatar)
     }
 
     private fun browse(browseId: String): JSONObject {
@@ -291,7 +294,8 @@ class InnerTube(
         )
 
     private fun countryCode(): String =
-        Locale.getDefault().country.takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: "US"
+        (runCatching { Resources.getSystem().configuration.locales[0].country }.getOrNull() ?: Locale.getDefault().country)
+            .takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: "US"
 
     private fun post(endpoint: String, body: JSONObject): JSONObject {
         val request = signedRequest(
@@ -1213,7 +1217,7 @@ class InnerTube(
                     if (revokeOnAuthFailure && session.signedIn && confirmSignedIn() == false) {
                         session.markRevoked()
                     }
-                    throw IOException("YouTube rejected the request (HTTP ${response.code}).")
+                    throw IOException(str(R.string.youtube_rejected_the_request_http, response.code))
                 }
                 if (!response.isSuccessful) throw IOException("YouTube Music HTTP ${response.code}")
                 // HTTP 200 can still be the signed-out page, and YouTube says so in the

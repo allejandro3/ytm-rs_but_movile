@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -203,11 +205,11 @@ fun YtmRoot() {
                 val failed = results.count { it == ExportResult.FAILED }
                 snackbarHostState.showSnackbar(
                     when {
-                        failed == 1 && results.size == 1 -> "Could not export the song"
-                        failed > 0 -> "Could not export $failed of ${results.size} songs"
-                        exported == 0 -> "Already in Music"
-                        exported == 1 -> "Exported to Music/Aeri"
-                        else -> "$exported songs exported to Music/Aeri"
+                        failed == 1 && results.size == 1 -> str(R.string.could_not_export_the_song)
+                        failed > 0 -> str(R.string.could_not_export_of_songs, failed, results.size)
+                        exported == 0 -> str(R.string.already_in_music)
+                        exported == 1 -> str(R.string.exported_to_music_aeri)
+                        else -> str(R.string.songs_exported_to_music_aeri, exported)
                     },
                 )
             }
@@ -226,7 +228,7 @@ fun YtmRoot() {
             } else if (action != null) {
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
-                        "Exporting on Android 8 and 9 requires the storage permission.",
+                        str(R.string.exporting_on_android_8_and_9_requires_th),
                     )
                 }
             }
@@ -254,7 +256,7 @@ fun YtmRoot() {
                     val entry = app.downloads.metadataFor(track.id)
                     if (entry == null) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Download the song before exporting it")
+                            snackbarHostState.showSnackbar(str(R.string.download_the_song_before_exporting_it))
                         }
                         return@TrackRowActions
                     }
@@ -297,7 +299,7 @@ fun YtmRoot() {
                 edit ?: return@collectLatest
                 val result = snackbarHostState.showSnackbar(
                     message = edit.message,
-                    actionLabel = if (edit.canUndo) "Undo" else null,
+                    actionLabel = if (edit.canUndo) str(R.string.undo) else null,
                 )
                 if (result == SnackbarResult.ActionPerformed) playerViewModel.undoLastQueueChange()
                 playerViewModel.consumeQueueEdit()
@@ -359,11 +361,11 @@ fun YtmRoot() {
                         is MusicLink.Artist -> {
                             collectionUrl = null
                             collectionViewModel.clear()
-                            openArtist("Artist", "https://www.youtube.com/channel/${target.channelId}")
+                            openArtist(str(R.string.artist), "https://www.youtube.com/channel/${target.channelId}")
                         }
                     }
                 }.getOrNull()
-                if (opened == null) snackbarHostState.showSnackbar("Could not open the link.")
+                if (opened == null) snackbarHostState.showSnackbar(str(R.string.could_not_open_the_link))
             }
         }
 
@@ -413,25 +415,25 @@ fun YtmRoot() {
                                     selected = tab == 0,
                                     onClick = { tab = 0 },
                                     icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-                                    label = { Text("Home") },
+                                    label = { Text(str(R.string.home)) },
                                 )
                                 NavigationBarItem(
                                     selected = tab == TAB_EXPLORE,
                                     onClick = { tab = TAB_EXPLORE },
                                     icon = { Icon(Icons.Rounded.Explore, contentDescription = null) },
-                                    label = { Text("Explore") },
+                                    label = { Text(str(R.string.explore)) },
                                 )
                                 NavigationBarItem(
                                     selected = tab == 1,
                                     onClick = { tab = 1 },
                                     icon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                                    label = { Text("Search") },
+                                    label = { Text(str(R.string.search)) },
                                 )
                                 NavigationBarItem(
                                     selected = tab == 2,
                                     onClick = { tab = 2 },
                                     icon = { Icon(Icons.Rounded.LibraryMusic, contentDescription = null) },
-                                    label = { Text("Library") },
+                                    label = { Text(str(R.string.library)) },
                                 )
                             }
                         }
@@ -728,7 +730,7 @@ fun YtmRoot() {
                         if (added > 0) {
                             playlistsViewModel.mine.value.firstOrNull { it.id == id }?.let {
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("Added to ${it.name}")
+                                    snackbarHostState.showSnackbar(str(R.string.added_to, it.name))
                                 }
                             }
                         }
@@ -738,7 +740,7 @@ fun YtmRoot() {
                     playlistsViewModel.addToRemote(remoteId, tracks) { added ->
                         if (added > 0) {
                             scope.launch {
-                                snackbarHostState.showSnackbar("Added to the playlist")
+                                snackbarHostState.showSnackbar(str(R.string.added_to_the_playlist))
                             }
                         }
                     }
@@ -746,7 +748,7 @@ fun YtmRoot() {
                 onCreate = { name ->
                     playlistsViewModel.create(tracks, name) { created ->
                         scope.launch {
-                            snackbarHostState.showSnackbar("Playlist \"${created.name}\" created")
+                            snackbarHostState.showSnackbar(str(R.string.playlist_created, created.name))
                         }
                     }
                 },
@@ -792,7 +794,7 @@ private fun SessionExpiredBanner(onLogin: () -> Unit, onDismiss: () -> Unit) {
                 .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
         ) {
             Text(
-                "Your YouTube session expired. Sign in again to get your account back.",
+                str(R.string.your_youtube_session_expired_sign_in_aga),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
@@ -800,8 +802,8 @@ private fun SessionExpiredBanner(onLogin: () -> Unit, onDismiss: () -> Unit) {
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismiss) { Text("Not now") }
-                TextButton(onClick = onLogin) { Text("Sign in") }
+                TextButton(onClick = onDismiss) { Text(str(R.string.not_now)) }
+                TextButton(onClick = onLogin) { Text(str(R.string.sign_in)) }
             }
         }
     }

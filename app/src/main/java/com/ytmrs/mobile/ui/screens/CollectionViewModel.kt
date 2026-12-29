@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -85,7 +87,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
                 .onFailure { error ->
                     if (currentUrl == url) {
                         _state.value = CollectionUiState(
-                            error = error.message ?: "Could not load this collection.",
+                            error = error.message ?: str(R.string.could_not_load_this_collection),
                         )
                     }
                 }
@@ -102,7 +104,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
                 val playlist = list.firstOrNull { it.id == id } ?: run {
                     // Deleted while it was open: there is nothing left to show.
                     if (currentUrl != null) {
-                        _state.value = CollectionUiState(error = "This playlist no longer exists.")
+                        _state.value = CollectionUiState(error = str(R.string.this_playlist_no_longer_exists))
                     }
                     return@collect
                 }
@@ -111,7 +113,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
                     detail = PlaylistDetail(
                         url = playlist.url,
                         title = playlist.name,
-                        subtitle = "My playlist",
+                        subtitle = str(R.string.my_playlist),
                         thumbnail = playlist.tracks.firstOrNull()?.thumbnail,
                         type = CollectionType.PLAYLIST,
                         tracks = playlist.tracks,
@@ -247,7 +249,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
         val url = currentUrl
         viewModelScope.launch {
             if (edits.withLock { change() }) return@launch
-            _notices.emit("Your YouTube Music account did not accept the change.")
+            _notices.emit(str(R.string.your_youtube_music_account_did_not_accep))
             if (url != null && currentUrl == url && _state.value.localId == null) {
                 load(url, force = true)
             }

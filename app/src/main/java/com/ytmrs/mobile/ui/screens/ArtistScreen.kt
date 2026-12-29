@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,10 +92,10 @@ fun ArtistScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = str(R.string.back))
             }
             Text(
-                text = "Artist",
+                text = str(R.string.artist),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
@@ -140,7 +142,7 @@ private fun ArtistContent(
         item { ArtistHeader(detail = detail, onPlay = onPlay) }
 
         if (detail.tracks.isNotEmpty()) {
-            item { SectionHeader(title = "Popular songs") }
+            item { SectionHeader(title = str(R.string.popular_songs)) }
             items(detail.tracks, key = { "artist-track-${it.id}" }) { track ->
                 TrackRow(
                     track = track,
@@ -171,7 +173,7 @@ private fun ArtistContent(
         }
 
         if (detail.albums.isNotEmpty()) {
-            item { SectionHeader(title = "Albums") }
+            item { SectionHeader(title = str(R.string.albums)) }
             item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp),
@@ -207,7 +209,7 @@ private fun ArtistContent(
         if (detail.tracks.isEmpty() && detail.albums.isEmpty() && detail.playlists.isEmpty()) {
             item {
                 Text(
-                    text = "There is no content available for this artist right now.",
+                    text = str(R.string.there_is_no_content_available_for_this_a),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -273,7 +275,7 @@ private fun ArtistHeader(
                 Spacer(Modifier.width(5.dp))
                 Icon(
                     Icons.Rounded.Verified,
-                    contentDescription = "Verified",
+                    contentDescription = str(R.string.verified),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
@@ -313,7 +315,7 @@ private fun ArtistHeader(
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Play")
+                Text(str(R.string.play))
             }
             OutlinedButton(
                 onClick = { onPlay(detail.tracks.shuffled(), 0) },
@@ -321,7 +323,7 @@ private fun ArtistHeader(
             ) {
                 Icon(Icons.Rounded.Shuffle, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Shuffle")
+                Text(str(R.string.shuffle))
             }
         }
         Spacer(Modifier.height(20.dp))

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -203,7 +205,7 @@ fun PlayerScreen(
                     IconButton(onClick = onClose) {
                         Icon(
                             Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = "Close player",
+                            contentDescription = str(R.string.close_player),
                             modifier = Modifier.size(30.dp),
                         )
                     }
@@ -221,7 +223,7 @@ fun PlayerScreen(
                     IconButton(onClick = onToggleLyrics) {
                         Icon(
                             Icons.Rounded.Lyrics,
-                            contentDescription = if (lyricsVisible) "Show cover" else "Lyrics",
+                            contentDescription = if (lyricsVisible) str(R.string.show_cover) else str(R.string.lyrics),
                             tint = if (lyricsVisible) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -230,7 +232,7 @@ fun PlayerScreen(
                         )
                     }
                     IconButton(onClick = onOpenQueue) {
-                        Icon(Icons.Rounded.QueueMusic, contentDescription = "Queue")
+                        Icon(Icons.Rounded.QueueMusic, contentDescription = str(R.string.queue))
                     }
                 }
 
@@ -318,7 +320,7 @@ fun PlayerScreen(
                                     // "YouTube Music" stands for a song without a known artist.
                                     enabled = track.artistId != null ||
                                         track.artistName != "YouTube Music",
-                                    onClickLabel = "View artist",
+                                    onClickLabel = str(R.string.view_artist),
                                     onClick = { onOpenArtist(track) },
                                 )
                                 .padding(vertical = 4.dp),
@@ -339,27 +341,27 @@ fun PlayerScreen(
                     IconButton(
                         onClick = {
                             clipboardManager.setText(AnnotatedString(songUrl))
-                            Toast.makeText(context, "Link copied to clipboard", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, str(R.string.link_copied_to_clipboard), Toast.LENGTH_SHORT).show()
                         },
                         modifier = button,
                     ) {
                         Icon(
                             Icons.Rounded.Share,
-                            contentDescription = "Copy YouTube link",
+                            contentDescription = str(R.string.copy_youtube_link),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = onToggleDislike, modifier = button) {
                         Icon(
                             if (isDisliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
-                            contentDescription = if (isDisliked) "Remove dislike" else "Dislike",
+                            contentDescription = if (isDisliked) str(R.string.remove_dislike) else str(R.string.dislike),
                             tint = if (isDisliked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = onToggleLike, modifier = button) {
                         Icon(
                             if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = "Like",
+                            contentDescription = str(R.string.like),
                             tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -392,7 +394,7 @@ fun PlayerScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "LIVE · Streaming now",
+                            str(R.string.live_streaming_now),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -444,14 +446,14 @@ fun PlayerScreen(
                     IconButton(onClick = onToggleShuffle) {
                         Icon(
                             Icons.Rounded.Shuffle,
-                            contentDescription = "Shuffle",
+                            contentDescription = str(R.string.shuffle),
                             tint = if (state.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = onPrevious) {
                         Icon(
                             Icons.Rounded.SkipPrevious,
-                            contentDescription = "Previous",
+                            contentDescription = str(R.string.previous),
                             modifier = Modifier.size(36.dp),
                         )
                     }
@@ -473,7 +475,7 @@ fun PlayerScreen(
                         } else {
                             Icon(
                                 if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (state.isPlaying) "Pause" else "Play",
+                                contentDescription = if (state.isPlaying) str(R.string.pause) else str(R.string.play),
                                 modifier = Modifier.size(38.dp),
                             )
                         }
@@ -481,7 +483,7 @@ fun PlayerScreen(
                     IconButton(onClick = onNext) {
                         Icon(
                             Icons.Rounded.SkipNext,
-                            contentDescription = "Next",
+                            contentDescription = str(R.string.next),
                             modifier = Modifier.size(36.dp),
                         )
                     }
@@ -492,7 +494,7 @@ fun PlayerScreen(
                             } else {
                                 Icons.Rounded.Repeat
                             },
-                            contentDescription = "Repeat",
+                            contentDescription = str(R.string.repeat),
                             tint = if (state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -520,7 +522,7 @@ fun PlayerScreen(
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = onDismissError) { Text("Close") }
+                            TextButton(onClick = onDismissError) { Text(str(R.string.close)) }
                         }
                     }
                 }
@@ -533,7 +535,7 @@ fun PlayerScreen(
                 ) {
                     Text(
                         text = if (state.queue.isNotEmpty()) {
-                            "${state.index + 1} of ${state.queue.size}"
+                            str(R.string.of_2, state.index + 1, state.queue.size)
                         } else {
                             ""
                         },
@@ -556,7 +558,7 @@ fun PlayerScreen(
                         onClear = onAbRepeatClear,
                     )
                     IconButton(onClick = onOpenQueue) {
-                        Icon(Icons.Rounded.QueueMusic, contentDescription = "Playback queue")
+                        Icon(Icons.Rounded.QueueMusic, contentDescription = str(R.string.playback_queue))
                     }
                 }
             }
@@ -656,7 +658,7 @@ fun QueueSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Playback queue",
+                    str(R.string.playback_queue),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -664,7 +666,7 @@ fun QueueSheet(
                     IconButton(onClick = onClear) {
                         Icon(
                             Icons.Rounded.DeleteSweep,
-                            contentDescription = "Clear queue",
+                            contentDescription = str(R.string.clear_queue),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -685,7 +687,7 @@ fun QueueSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Automatically play similar songs",
+                    text = str(R.string.automatically_play_similar_songs),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -697,7 +699,7 @@ fun QueueSheet(
             }
             if (state.queue.isEmpty()) {
                 Text(
-                    text = "The queue is empty",
+                    text = str(R.string.the_queue_is_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +63,7 @@ fun AddToPlaylistDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add to a playlist") },
+        title = { Text(str(R.string.add_to_a_playlist)) },
         text = {
             Column {
                 if (song != null) {
@@ -82,7 +84,7 @@ fun AddToPlaylistDialog(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "Searching your playlists…",
+                            text = str(R.string.searching_your_playlists),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -92,14 +94,14 @@ fun AddToPlaylistDialog(
                 LazyColumn(Modifier.heightIn(max = 340.dp)) {
                     if (picker.mine.isNotEmpty()) {
                         item {
-                            PickerLabel("My playlists")
+                            PickerLabel(str(R.string.my_playlists))
                         }
                         items(picker.mine, key = { it.id }) { playlist ->
                             val holds = song != null && playlist.tracks.any { it.id == song.id }
                             PlaylistRow(
                                 title = playlist.name,
                                 subtitle = songCountLabel(playlist.tracks.size) +
-                                    if (playlist.isMirrored) " · in your account" else "",
+                                    if (playlist.isMirrored) str(R.string.in_your_account) else "",
                                 thumbnail = playlist.tracks.firstOrNull()?.thumbnail,
                                 holds = holds,
                                 onClick = {
@@ -110,7 +112,7 @@ fun AddToPlaylistDialog(
                         }
                     }
                     if (picker.remote.isNotEmpty()) {
-                        item { PickerLabel("From your account") }
+                        item { PickerLabel(str(R.string.from_your_account)) }
                         items(picker.remote, key = { it.url }) { collection ->
                             val holds = song != null &&
                                 playlistIdOf(collection.url) in picker.holding
@@ -131,7 +133,7 @@ fun AddToPlaylistDialog(
                     if (picker.mine.isEmpty() && picker.remote.isEmpty()) {
                         item {
                             Text(
-                                text = "You don't have any playlist yet. Create one below.",
+                                text = str(R.string.you_don_t_have_any_playlist_yet_create_o),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -142,7 +144,7 @@ fun AddToPlaylistDialog(
                         OutlinedTextField(
                             value = newName,
                             onValueChange = { newName = it },
-                            label = { Text("Playlist name") },
+                            label = { Text(str(R.string.playlist_name)) },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),
@@ -163,11 +165,11 @@ fun AddToPlaylistDialog(
             ) {
                 Icon(Icons.Rounded.PlaylistAdd, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Create")
+                Text(str(R.string.create))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
         },
     )
 }
@@ -214,7 +216,7 @@ private fun PlaylistRow(
             Spacer(Modifier.width(8.dp))
             Icon(
                 Icons.Rounded.Check,
-                contentDescription = "Already in the playlist",
+                contentDescription = str(R.string.already_in_the_playlist),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }

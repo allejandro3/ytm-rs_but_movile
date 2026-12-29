@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.theme
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.ui.graphics.Color
 
 val YtmRed = Color(0xFFFF4E45)
@@ -18,13 +20,15 @@ val LightOnBackground = Color(0xFF17141C)
 val LightOnSurfaceVariant = Color(0xFF5C5666)
 val LightOutline = Color(0xFFCFC8D8)
 
-data class AccentOption(val name: String, val hex: String)
+data class AccentOption(private val nameRes: Int?, val hex: String) {
+    val name: String get() = nameRes?.let { str(it) } ?: "Aeri"
+}
 
 val AccentOptions = listOf(
-    AccentOption("Aeri", "#FF4E45"),
-    AccentOption("Sunset", "#FF8A4C"),
-    AccentOption("Lilac", "#C77DFF"),
-    AccentOption("Ocean", "#4EA8FF"),
-    AccentOption("Mint", "#4ED8A0"),
-    AccentOption("Pink", "#FF5C8A"),
+    AccentOption(null, "#FF4E45"),
+    AccentOption(R.string.sunset, "#FF8A4C"),
+    AccentOption(R.string.lilac, "#C77DFF"),
+    AccentOption(R.string.ocean, "#4EA8FF"),
+    AccentOption(R.string.mint, "#4ED8A0"),
+    AccentOption(R.string.pink, "#FF5C8A"),
 )

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +43,7 @@ class ArtistViewModel(application: Application) : AndroidViewModel(application) 
                 .onFailure { error ->
                     if (currentKey == key) {
                         _state.value = ArtistUiState(
-                            error = error.message ?: "Could not load the artist.",
+                            error = error.message ?: str(R.string.could_not_load_the_artist),
                         )
                     }
                 }

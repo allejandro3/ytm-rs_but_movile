@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -91,7 +93,7 @@ class ExploreViewModel(application: Application) : AndroidViewModel(application)
             runCatching { app.repository.explore() }
                 .onSuccess { feed -> _state.update { it.copy(feed = feed) } }
                 .onFailure {
-                    _state.update { it.copy(error = "Could not load Explore. Check your connection.") }
+                    _state.update { it.copy(error = str(R.string.could_not_load_explore_check_your_connec)) }
                 }
         }
     }
@@ -110,7 +112,7 @@ class ExploreViewModel(application: Application) : AndroidViewModel(application)
                 }
                 .onFailure {
                     _state.update {
-                        if (it.mood != mood) it else it.copy(moodError = "Could not load ${mood.title}.")
+                        if (it.mood != mood) it else it.copy(moodError = str(R.string.could_not_load, mood.title))
                     }
                 }
         }
@@ -147,7 +149,7 @@ fun ExploreScreen(
             .statusBarsPadding(),
     ) {
         Text(
-            "Explore",
+            str(R.string.explore),
             style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 6.dp),
         )
@@ -157,7 +159,7 @@ fun ExploreScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (feed.albums.isNotEmpty()) {
-                    collectionsRow("New albums and singles", feed.albums, onOpenCollection)
+                    collectionsRow(str(R.string.new_albums_and_singles), feed.albums, onOpenCollection)
                 }
                 feed.moods.forEach { group ->
                     item(key = "h-${group.title}") { SectionHeader(title = group.title) }
@@ -165,7 +167,7 @@ fun ExploreScreen(
                 }
                 feedSections(feed.charts, onOpenCollection, onPlay)
                 if (feed.artists.isNotEmpty()) {
-                    item { SectionHeader(title = "Top artists") }
+                    item { SectionHeader(title = str(R.string.top_artists)) }
                     item { ArtistsRow(feed.artists, onOpenArtist) }
                 }
             }
@@ -196,7 +198,7 @@ private fun MoodPage(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = viewModel::closeMood) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = str(R.string.back))
             }
             Text(mood.title, style = MaterialTheme.typography.titleLarge)
         }
@@ -208,7 +210,7 @@ private fun MoodPage(
             )
             sections == null -> LoadingState()
             sections.isEmpty() -> ErrorState(
-                message = "YouTube Music has nothing here right now.",
+                message = str(R.string.youtube_music_has_nothing_here_right_now),
                 onRetry = { viewModel.openMood(mood) },
             )
             else -> LazyColumn(

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -110,14 +112,14 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = str(R.string.back))
             }
-            Text("Settings", style = MaterialTheme.typography.titleLarge)
+            Text(str(R.string.settings), style = MaterialTheme.typography.titleLarge)
         }
 
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
-                SettingsSection("Account")
+                SettingsSection(str(R.string.account_2))
                 if (account == null && guest) {
                     Row(
                         Modifier
@@ -133,33 +135,33 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Guest", style = MaterialTheme.typography.titleSmall)
+                            Text(str(R.string.guest), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Local profile · everything is stored on this phone",
+                                str(R.string.local_profile_everything_is_stored_on_th),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     SettingsAction(
-                        title = "Sign in with Google",
-                        subtitle = "Personalized Home and content that requires an account.",
+                        title = str(R.string.sign_in_with_google),
+                        subtitle = str(R.string.personalized_home_and_content_that_requi_2),
                         onClick = onLogin,
                     )
                     SettingsAction(
-                        title = "Leave guest mode",
-                        subtitle = "Goes back to having no profile. The library and downloads are kept.",
+                        title = str(R.string.leave_guest_mode),
+                        subtitle = str(R.string.goes_back_to_having_no_profile_the_libra),
                         onClick = onGuestLogout,
                     )
                 } else if (account == null) {
                     SettingsAction(
-                        title = "Sign in with Google",
-                        subtitle = "Personalized Home and content that requires an account. You paste the browser session.",
+                        title = str(R.string.sign_in_with_google),
+                        subtitle = str(R.string.personalized_home_and_content_that_requi),
                         onClick = onLogin,
                     )
                     SettingsAction(
-                        title = "Continue as guest",
-                        subtitle = "No account: the library and Home are stored only on this phone.",
+                        title = str(R.string.continue_as_guest),
+                        subtitle = str(R.string.no_account_the_library_and_home_are_stor),
                         onClick = onGuestLogin,
                     )
                 } else {
@@ -191,28 +193,28 @@ fun SettingsScreen(
                             Text(account.name, style = MaterialTheme.typography.titleSmall)
                             Text(
                                 if (channelsUi.actingAsBrand) {
-                                    "Signed in · brand channel"
+                                    str(R.string.signed_in_brand_channel)
                                 } else {
-                                    "Signed in"
+                                    str(R.string.signed_in)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = onLogout) { Text("Sign out") }
+                        TextButton(onClick = onLogout) { Text(str(R.string.sign_out)) }
                     }
                     SettingsAction(
-                        title = "YouTube Music channel",
-                        subtitle = "Your own channel and the brand channels of your Google account.",
+                        title = str(R.string.youtube_music_channel),
+                        subtitle = str(R.string.your_own_channel_and_the_brand_channels),
                         onClick = { showChannels = true },
                     )
                 }
             }
 
             item {
-                SettingsSection("Appearance")
+                SettingsSection(str(R.string.appearance))
                 Text(
-                    "Theme",
+                    str(R.string.theme),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -222,7 +224,7 @@ fun SettingsScreen(
                         .padding(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf("system" to "System", "dark" to "Dark", "light" to "Light").forEach { (value, label) ->
+                    listOf("system" to str(R.string.system), "dark" to str(R.string.dark), "light" to str(R.string.light)).forEach { (value, label) ->
                         FilterChip(
                             selected = themeMode == value,
                             onClick = { onThemeMode(value) },
@@ -232,7 +234,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.size(14.dp))
                 Text(
-                    "Accent color",
+                    str(R.string.accent_color),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -266,7 +268,7 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Playback")
+                SettingsSection(str(R.string.playback))
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -275,12 +277,11 @@ fun SettingsScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Automatically play similar songs",
+                            str(R.string.automatically_play_similar_songs),
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "When the queue reaches its last song, YouTube Music radio " +
-                                "keeps adding similar songs instead of stopping.",
+                            str(R.string.when_the_queue_reaches_its_last_song_you),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -293,7 +294,7 @@ fun SettingsScreen(
                 HorizontalDivider()
                 SettingsSection("Audio")
                 Text(
-                    "Playback speed",
+                    str(R.string.playback_speed),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -319,8 +320,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Equalizer", style = MaterialTheme.typography.titleSmall)
-                        Text("Enable audio equalizer effects.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(str(R.string.equalizer), style = MaterialTheme.typography.titleSmall)
+                        Text(str(R.string.enable_audio_equalizer_effects), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = equalizerEnabled, onCheckedChange = onEqualizerEnabled)
                 }
@@ -329,15 +330,14 @@ fun SettingsScreen(
                     // device with none says so instead of showing buttons that do nothing.
                     if (equalizerPresets.isEmpty()) {
                         Text(
-                            text = "This device has no equalizer presets. " +
-                                "They will show up here once a song starts playing, if it has any.",
+                            text = str(R.string.this_device_has_no_equalizer_presets_the),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                         )
                     } else {
                         Text(
-                            "Equalizer preset",
+                            str(R.string.equalizer_preset),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                         )
@@ -364,14 +364,14 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Volume normalization", style = MaterialTheme.typography.titleSmall)
-                        Text("Evens out song volume based on YouTube's measurement of each one.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(str(R.string.volume_normalization), style = MaterialTheme.typography.titleSmall)
+                        Text(str(R.string.evens_out_song_volume_based_on_youtube_s), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = loudnessNormalization, onCheckedChange = onLoudnessNormalization)
                 }
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Content")
+                SettingsSection(str(R.string.content))
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -379,14 +379,14 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Filter explicit content", style = MaterialTheme.typography.titleSmall)
-                        Text("Removes songs marked as explicit from lists and radio.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(str(R.string.filter_explicit_content), style = MaterialTheme.typography.titleSmall)
+                        Text(str(R.string.removes_songs_marked_as_explicit_from_li), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = filterExplicit, onCheckedChange = onFilterExplicit)
                 }
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Downloads")
+                SettingsSection(str(R.string.downloads))
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -394,8 +394,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Save a copy to Music", style = MaterialTheme.typography.titleSmall)
-                        Text("Each new download is also copied to Music/Aeri: other players can see it and it stays if you uninstall the app. It takes twice the space.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(str(R.string.save_a_copy_to_music), style = MaterialTheme.typography.titleSmall)
+                        Text(str(R.string.each_new_download_is_also_copied_to_musi), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = exportDownloads, onCheckedChange = onExportDownloads)
                 }
@@ -404,39 +404,38 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
-                SettingsSection("Data")
+                SettingsSection(str(R.string.data))
                 SettingsAction(
-                    title = "Clear recent searches",
-                    subtitle = "Deletes the search history.",
+                    title = str(R.string.clear_recent_searches),
+                    subtitle = str(R.string.deletes_the_search_history),
                     onClick = onClearSearches,
                 )
                 SettingsAction(
-                    title = "Clear local library",
-                    subtitle = "Liked songs, recents, saved playlists and downloads.",
+                    title = str(R.string.clear_local_library),
+                    subtitle = str(R.string.liked_songs_recents_saved_playlists_and),
                     onClick = { confirmClear = true },
                 )
             }
 
             item {
                 HorizontalDivider()
-                SettingsSection("About")
-                SettingsInfo("Aeri Mobile", "Version ${BuildConfig.VERSION_NAME}")
+                SettingsSection(str(R.string.about))
+                SettingsInfo("Aeri Mobile", str(R.string.version, BuildConfig.VERSION_NAME))
                 SettingsInfo(
-                    "Music engine",
-                    "NewPipeExtractor (GPL-3.0). YouTube Music search, albums, playlists and audio.",
+                    str(R.string.music_engine),
+                    str(R.string.newpipeextractor_gpl_3_0_youtube_music_s),
                 )
                 SettingsInfo(
-                    "Inspired by Aeri",
-                    "grapedjuice's YouTube Music desktop client (formerly ytm-rs), " +
-                        "also GPL-3.0. This is a separate app, not an official version of it.",
+                    str(R.string.inspired_by_aeri),
+                    str(R.string.grapedjuice_s_youtube_music_desktop_clie),
                 )
                 SettingsInfo(
-                    "Notice",
-                    "This app is not affiliated with YouTube or Google. It uses public YouTube Music data. Signing in is optional and is only stored on this device.",
+                    str(R.string.notice),
+                    str(R.string.this_app_is_not_affiliated_with_youtube),
                 )
                 Spacer(Modifier.size(18.dp))
                 Text(
-                    "Made with care to listen to music without a browser in the background.",
+                    str(R.string.made_with_care_to_listen_to_music_withou),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -448,18 +447,18 @@ fun SettingsScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Clear the local library?") },
-            text = { Text("Your liked songs, recent songs, saved playlists and downloaded songs will be deleted from this device.") },
+            title = { Text(str(R.string.clear_the_local_library)) },
+            text = { Text(str(R.string.your_liked_songs_recent_songs_saved_play)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onClearAll()
                         confirmClear = false
                     },
-                ) { Text("Clear") }
+                ) { Text(str(R.string.clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmClear = false }) { Text(str(R.string.cancel)) }
             },
         )
     }
@@ -467,14 +466,14 @@ fun SettingsScreen(
     if (showChannels) {
         AlertDialog(
             onDismissRequest = { showChannels = false },
-            title = { Text("Account channels") },
+            title = { Text(str(R.string.account_channels)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     if (channelsUi.loading) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Looking up your account's channels…",
+                            str(R.string.looking_up_your_account_s_channels),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -486,7 +485,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                         Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = onLoadChannels) { Text("Retry") }
+                        TextButton(onClick = onLoadChannels) { Text(str(R.string.retry)) }
                     }
                     channelsUi.channels.forEach { channel ->
                         Row(
@@ -504,7 +503,7 @@ fun SettingsScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(channel.name, style = MaterialTheme.typography.titleSmall)
                                 val detail = buildString {
-                                    if (channel.isBrand) append("Brand channel")
+                                    if (channel.isBrand) append(str(R.string.brand_channel))
                                     channel.handle?.let {
                                         if (isNotEmpty()) append(" · ")
                                         append(it)
@@ -525,12 +524,11 @@ fun SettingsScreen(
                         HorizontalDivider()
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            "Google sign-in",
+                            str(R.string.google_sign_in),
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "If you are signed in to more than one Google account, choose which " +
-                                "one the app acts as.",
+                            str(R.string.if_you_are_signed_in_to_more_than_one_go),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -540,7 +538,7 @@ fun SettingsScreen(
                                 FilterChip(
                                     selected = channelsUi.authUser == index,
                                     onClick = { onSelectAuthUser(index) },
-                                    label = { Text("Account ${index + 1}") },
+                                    label = { Text(str(R.string.account, index + 1)) },
                                 )
                             }
                         }
@@ -548,7 +546,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showChannels = false }) { Text("Done") }
+                TextButton(onClick = { showChannels = false }) { Text(str(R.string.done)) }
             },
         )
     }

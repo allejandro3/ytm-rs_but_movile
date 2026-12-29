@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -67,13 +69,16 @@ import com.ytmrs.mobile.ui.components.TrackRowActions
 import com.ytmrs.mobile.ui.components.TrackQueueMenu
 import com.ytmrs.mobile.ui.components.TrackRow
 
-private enum class LibraryTab(val label: String) {
-    LIKED("Liked"),
-    RECENT("Recent"),
-    DOWNLOADS("Downloads"),
-    PLAYLISTS("Playlists"),
-    ALBUMS("Albums"),
-    ARTISTS("Artists"),
+private enum class LibraryTab(private val labelRes: Int?) {
+    LIKED(R.string.liked),
+    RECENT(R.string.recent),
+    DOWNLOADS(R.string.downloads),
+    PLAYLISTS(null),
+    ALBUMS(R.string.albums),
+    ARTISTS(R.string.artists),
+    ;
+
+    val label: String get() = labelRes?.let { str(it) } ?: "Playlists"
 }
 
 @Composable
@@ -116,7 +121,7 @@ fun LibraryScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Your library",
+                str(R.string.your_library),
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.weight(1f),
             )
@@ -131,21 +136,21 @@ fun LibraryScreen(
                 Spacer(Modifier.width(10.dp))
             } else if (viewModel.signedIn) {
                 IconButton(onClick = viewModel::sync) {
-                    Icon(Icons.Rounded.Sync, contentDescription = "Sync with account")
+                    Icon(Icons.Rounded.Sync, contentDescription = str(R.string.sync_with_account))
                 }
             }
             IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                Icon(Icons.Rounded.Settings, contentDescription = str(R.string.settings))
             }
         }
 
         val syncNote = when {
-            viewModel.signedIn && syncing -> "Syncing with your account…"
+            viewModel.signedIn && syncing -> str(R.string.syncing_with_your_account)
             viewModel.signedIn && syncedAt > 0L ->
-                "Synced with account · ${syncHour(syncedAt)}"
+                str(R.string.synced_with_account, syncHour(syncedAt))
             viewModel.signedIn ->
-                "Tap sync to bring in your account's liked songs and playlists."
-            else -> "No account: your library stays on the phone."
+                str(R.string.tap_sync_to_bring_in_your_account_s_like)
+            else -> str(R.string.no_account_your_library_stays_on_the_pho)
         }
         Text(
             syncNote,
@@ -189,7 +194,7 @@ fun LibraryScreen(
             LibraryTab.ALBUMS -> AccountList(
                 result = albums,
                 signedIn = viewModel.signedIn,
-                emptyTitle = "No saved albums",
+                emptyTitle = str(R.string.no_saved_albums),
                 onRetry = { viewModel.loadAlbums(force = true) },
                 modifier = Modifier.weight(1f),
                 key = { it.url },
@@ -201,12 +206,12 @@ fun LibraryScreen(
             LibraryTab.ARTISTS -> AccountList(
                 result = artists,
                 signedIn = viewModel.signedIn,
-                emptyTitle = "No artists",
+                emptyTitle = str(R.string.no_artists),
                 onRetry = { viewModel.loadArtists(force = true) },
                 modifier = Modifier.weight(1f),
                 key = { it.url },
             ) { artist ->
-                AccountRow(artist.name, "Artist", artist.thumbnail, round = true) {
+                AccountRow(artist.name, str(R.string.artist), artist.thumbnail, round = true) {
                     onOpenArtist(artist)
                 }
             }
@@ -214,8 +219,8 @@ fun LibraryScreen(
                 tracks = liked,
                 likedIds = liked.map { it.id }.toSet(),
                 currentTrackId = currentTrackId,
-                emptyTitle = "You haven't liked anything yet",
-                emptyMessage = "Tap the heart in the player to save songs here.",
+                emptyTitle = str(R.string.you_haven_t_liked_anything_yet),
+                emptyMessage = str(R.string.tap_the_heart_in_the_player_to_save_song),
                 onPlay = onPlay,
                 onToggleLike = viewModel::toggleLiked,
                 modifier = Modifier.weight(1f),
@@ -229,8 +234,8 @@ fun LibraryScreen(
                 tracks = recent,
                 likedIds = liked.map { it.id }.toSet(),
                 currentTrackId = currentTrackId,
-                emptyTitle = "No history yet",
-                emptyMessage = "The songs you play will show up here.",
+                emptyTitle = str(R.string.no_history_yet),
+                emptyMessage = str(R.string.the_songs_you_play_will_show_up_here),
                 onPlay = onPlay,
                 onToggleLike = viewModel::toggleLiked,
                 modifier = Modifier.weight(1f),
@@ -304,7 +309,7 @@ private fun TrackList(
                 )
                 if (onClear != null) {
                     Text(
-                        "Clear",
+                        str(R.string.clear),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -313,7 +318,7 @@ private fun TrackList(
                     )
                 }
                 FilledTonalIconButton(onClick = { onPlay(tracks, 0) }) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play all")
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = str(R.string.play_all))
                 }
             }
         }
@@ -338,7 +343,7 @@ private fun TrackList(
                         IconButton(onClick = { onToggleLike(track) }) {
                             Icon(
                                 if (track.id in likedIds) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                contentDescription = "Liked",
+                                contentDescription = str(R.string.liked),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -364,8 +369,8 @@ private fun DownloadedSongs(
     if (songs.isEmpty()) {
         EmptyState(
             icon = Icons.Rounded.Download,
-            title = "No downloads",
-            message = "Tap the download arrow next to any song to listen to it offline.",
+            title = str(R.string.no_downloads),
+            message = str(R.string.tap_the_download_arrow_next_to_any_song),
             modifier = modifier,
         )
         return
@@ -379,7 +384,7 @@ private fun DownloadedSongs(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${formatBytes(totalBytes)} on this device",
+                    text = str(R.string.on_this_device, formatBytes(totalBytes)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -389,12 +394,12 @@ private fun DownloadedSongs(
                 IconButton(onClick = { onExportAll(songs) }) {
                     Icon(
                         Icons.Rounded.FileDownload,
-                        contentDescription = "Export all to Music",
+                        contentDescription = str(R.string.export_all_to_music),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 FilledTonalIconButton(onClick = { onPlay(tracks, 0) }) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play all")
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = str(R.string.play_all))
                 }
             }
         }
@@ -413,7 +418,7 @@ private fun DownloadedSongs(
                         IconButton(onClick = { onRemove(track) }) {
                             Icon(
                                 Icons.Rounded.Delete,
-                                contentDescription = "Delete download",
+                                contentDescription = str(R.string.delete_download),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -439,9 +444,8 @@ private fun SavedPlaylists(
     if (playlists.isEmpty() && mine.isEmpty()) {
         EmptyState(
             icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
-            title = "No playlists",
-            message = "Create one from the ⋮ menu of any song, or open an album or " +
-                "playlist and tap the bookmark to save it here.",
+            title = str(R.string.no_playlists),
+            message = str(R.string.create_one_from_the_menu_of_any_song_or),
             modifier = modifier,
         )
         return
@@ -450,7 +454,7 @@ private fun SavedPlaylists(
         if (mine.isNotEmpty()) {
             item {
                 Text(
-                    text = "My playlists",
+                    text = str(R.string.my_playlists),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -481,7 +485,7 @@ private fun SavedPlaylists(
                         )
                         Text(
                             songCountLabel(playlist.tracks.size) +
-                                if (playlist.isMirrored) " · in your account" else "",
+                                if (playlist.isMirrored) str(R.string.in_your_account) else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -497,7 +501,7 @@ private fun SavedPlaylists(
         if (playlists.isNotEmpty()) {
             item {
                 Text(
-                    text = "Saved from your account",
+                    text = str(R.string.saved_from_your_account),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -528,7 +532,7 @@ private fun SavedPlaylists(
                     )
                     Text(
                         when (collection.type) {
-                            CollectionType.ALBUM -> "Album"
+                            CollectionType.ALBUM -> str(R.string.album_2)
                             CollectionType.MIX -> "Mix"
                             CollectionType.PLAYLIST -> "Playlist"
                         },
@@ -539,7 +543,7 @@ private fun SavedPlaylists(
                 IconButton(onClick = { onTogglePlaylist(collection) }) {
                     Icon(
                         Icons.Rounded.Close,
-                        contentDescription = "Remove from library",
+                        contentDescription = str(R.string.remove_from_library),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -565,19 +569,19 @@ private fun <T> AccountList(
         !signedIn -> EmptyState(
             icon = Icons.Rounded.LibraryMusic,
             title = emptyTitle,
-            message = "Sign in in Settings to see those from your YouTube Music account here.",
+            message = str(R.string.sign_in_in_settings_to_see_those_from_yo),
             modifier = modifier,
         )
         result == null -> LoadingState(modifier)
         list == null -> ErrorState(
-            message = "Could not read from your account.",
+            message = str(R.string.could_not_read_from_your_account),
             onRetry = onRetry,
             modifier = modifier,
         )
         list.isEmpty() -> EmptyState(
             icon = Icons.Rounded.LibraryMusic,
             title = emptyTitle,
-            message = "What you save in YouTube Music will show up here.",
+            message = str(R.string.what_you_save_in_youtube_music_will_show),
             modifier = modifier,
         )
         else -> LazyColumn(modifier, contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp)) {

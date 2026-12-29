@@ -1,6 +1,7 @@
 package com.ytmrs.mobile
 
 import android.app.Application
+import android.content.res.Configuration
 import com.ytmrs.mobile.data.DownloadManager
 import com.ytmrs.mobile.data.FeedCache
 import com.ytmrs.mobile.data.InnerTube
@@ -99,8 +100,14 @@ class YtmApp : Application() {
         _sharedCookieText.value = null
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.refresh()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        AppLanguage.init(this)
         session = SessionStore(this)
         visitor = VisitorStore(this)
         localProfile = LocalProfileStore(this)

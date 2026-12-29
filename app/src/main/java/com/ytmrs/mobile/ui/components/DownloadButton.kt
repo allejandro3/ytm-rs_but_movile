@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.components
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,7 +45,7 @@ fun DownloadButton(
     // Live streams are endless: there is no file to store, so the button becomes a badge.
     if (track.isLive) {
         Text(
-            text = "LIVE",
+            text = str(R.string.live),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = modifier.padding(horizontal = 8.dp),
@@ -86,7 +88,7 @@ fun DownloadButton(
                     }
                     Icon(
                         Icons.Rounded.Close,
-                        contentDescription = "Cancel download",
+                        contentDescription = str(R.string.cancel_download),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(11.dp),
                     )
@@ -94,19 +96,19 @@ fun DownloadButton(
             }
             failed -> Icon(
                 Icons.Rounded.ErrorOutline,
-                contentDescription = "Retry download",
+                contentDescription = str(R.string.retry_download),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(22.dp),
             )
             downloaded -> Icon(
                 Icons.Rounded.DownloadDone,
-                contentDescription = "Downloaded: tap to delete",
+                contentDescription = str(R.string.downloaded_tap_to_delete),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(23.dp),
             )
             else -> Icon(
                 Icons.Rounded.Download,
-                contentDescription = "Download for offline listening",
+                contentDescription = str(R.string.download_for_offline_listening),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )

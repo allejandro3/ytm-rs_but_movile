@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -118,7 +120,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }.onFailure { error ->
                         updateSection(section.id) {
-                            it.copy(loading = false, error = error.message ?: "Network error")
+                            it.copy(loading = false, error = error.message ?: str(R.string.network_error))
                         }
                     }
                 }
@@ -151,8 +153,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             HomeSection("artist-$index", artist, artist, SearchKind.SONGS)
         }
         return songSections + listOf(
-            HomeSection("albums", "Albums and playlists", "best albums 2026", SearchKind.COLLECTIONS),
-            HomeSection("discover", "Discover something new", "new music 2026", SearchKind.COLLECTIONS),
+            HomeSection("albums", str(R.string.albums_and_playlists), "best albums 2026", SearchKind.COLLECTIONS),
+            HomeSection("discover", str(R.string.discover_something_new), "new music 2026", SearchKind.COLLECTIONS),
         )
     }
 

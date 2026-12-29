@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.data
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +25,7 @@ class LocalProfileStore(context: Context) {
     val active: StateFlow<Boolean> = _active.asStateFlow()
 
     /** Name shown in Settings while the app runs as a guest. */
-    val displayName: String = "Guest"
+    val displayName: String = str(R.string.guest)
 
     fun activate() {
         sp.edit().putBoolean(KEY_GUEST, true).apply()

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.clickable
@@ -118,12 +120,12 @@ fun SearchScreen(
         TextField(
             value = state.query,
             onValueChange = viewModel::onQueryChange,
-            placeholder = { Text("Search YouTube Music") },
+            placeholder = { Text(str(R.string.search_youtube_music)) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
                     IconButton(onClick = viewModel::clear) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                        Icon(Icons.Rounded.Close, contentDescription = str(R.string.clear))
                     }
                 }
             },
@@ -190,22 +192,22 @@ fun SearchScreen(
             FilterChip(
                 selected = state.kind == SearchKind.ALL,
                 onClick = { viewModel.setKind(SearchKind.ALL) },
-                label = { Text("All") },
+                label = { Text(str(R.string.all)) },
             )
             FilterChip(
                 selected = state.kind == SearchKind.SONGS,
                 onClick = { viewModel.setKind(SearchKind.SONGS) },
-                label = { Text("Songs") },
+                label = { Text(str(R.string.songs)) },
             )
             FilterChip(
                 selected = state.kind == SearchKind.ARTISTS,
                 onClick = { viewModel.setKind(SearchKind.ARTISTS) },
-                label = { Text("Artists") },
+                label = { Text(str(R.string.artists)) },
             )
             FilterChip(
                 selected = state.kind == SearchKind.COLLECTIONS,
                 onClick = { viewModel.setKind(SearchKind.COLLECTIONS) },
-                label = { Text("Albums and playlists") },
+                label = { Text(str(R.string.albums_and_playlists)) },
             )
         }
 
@@ -223,8 +225,8 @@ fun SearchScreen(
             )
             state.results.isEmpty() -> EmptyState(
                 icon = Icons.Rounded.SearchOff,
-                title = "No results",
-                message = "Try another song, artist or album name.",
+                title = str(R.string.no_results),
+                message = str(R.string.try_another_song_artist_or_album_name),
                 modifier = Modifier.weight(1f),
             )
             else -> SearchResults(
@@ -252,8 +254,8 @@ private fun RecentSearches(
     if (searches.isEmpty()) {
         EmptyState(
             icon = Icons.Rounded.Search,
-            title = "Find your music",
-            message = "Find songs, albums, artists and playlists from YouTube Music.",
+            title = str(R.string.find_your_music),
+            message = str(R.string.find_songs_albums_artists_and_playlists),
             modifier = modifier,
         )
         return
@@ -261,7 +263,7 @@ private fun RecentSearches(
     LazyColumn(modifier, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
         item {
             Text(
-                "Recent searches",
+                str(R.string.recent_searches),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
             )
@@ -342,7 +344,7 @@ private fun SearchResults(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            "Artist",
+                            str(R.string.artist),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -388,7 +390,7 @@ private fun CollectionRow(
                 buildString {
                     append(
                         when (collection.type) {
-                            CollectionType.ALBUM -> "Album"
+                            CollectionType.ALBUM -> str(R.string.album_2)
                             CollectionType.MIX -> "Mix"
                             CollectionType.PLAYLIST -> "Playlist"
                         },

@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.data
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -173,7 +175,7 @@ class MusicRepository(
             val (lists, artists) = charts.await()
             ExploreFeed(albums.await(), lists, artists, moods.await()).also {
                 if (it.albums.isEmpty() && it.charts.isEmpty() && it.moods.isEmpty()) {
-                    throw IOException("Could not load Explore.")
+                    throw IOException(str(R.string.could_not_load_explore))
                 }
             }
         }
@@ -522,7 +524,7 @@ class MusicRepository(
         val info = runCatching { PlaylistInfo.getInfo(service, url) }.getOrElse { throwable ->
             val msg = throwable.message?.lowercase().orEmpty()
             if (msg.contains("not exist") || msg.contains("404") || msg.contains("unavailable") || msg.contains("not found") || msg.contains("could not get playlist")) {
-                throw IllegalStateException("This playlist no longer exists.")
+                throw IllegalStateException(str(R.string.this_playlist_no_longer_exists))
             }
             throw throwable
         }
@@ -861,7 +863,7 @@ class MusicRepository(
         if (info.streamType == StreamType.LIVE_STREAM) {
             val hls = info.hlsUrl
             if (hls.isNullOrBlank() || aacOnly) {
-                throw IOException("This live stream can't be played right now.")
+                throw IOException(str(R.string.this_live_stream_can_t_be_played_right_n))
             }
             return ResolvedAudio(hls, AudioClient.NEWPIPE, AudioClient.HLS_MIME, "extractor")
         }
@@ -876,14 +878,14 @@ class MusicRepository(
             if (!hls.isNullOrBlank() && !aacOnly) {
                 return ResolvedAudio(hls, AudioClient.NEWPIPE, AudioClient.HLS_MIME, "extractor")
             }
-            throw IOException("This song has no playable audio.")
+            throw IOException(str(R.string.this_song_has_no_playable_audio))
         }
         val audio = streams
             .filter { it.format == MediaFormat.M4A }
             .maxByOrNull { it.averageBitrate }
             ?: streams.maxByOrNull { it.averageBitrate }
-            ?: throw IOException("This song has no playable audio.")
-        val url = audio.url ?: throw IOException("This song has no playable audio.")
+            ?: throw IOException(str(R.string.this_song_has_no_playable_audio))
+        val url = audio.url ?: throw IOException(str(R.string.this_song_has_no_playable_audio))
         return ResolvedAudio(url, AudioClient.NEWPIPE, null, "extractor")
     }
 
@@ -899,14 +901,13 @@ class MusicRepository(
     private fun explainRefusal(error: PlayerRefused): IOException = when {
         error.isBotCheck -> limited()
         error.reason.contains("age", ignoreCase = true) -> ageRestricted()
-        error.notAvailable -> IOException("This video is no longer available on YouTube Music.")
+        error.notAvailable -> IOException(str(R.string.this_video_is_no_longer_available_on_you))
         error.needsAccount -> NeedsAccountException(
-            "YouTube requires you to sign in to listen to this song. " +
-                "Sign in in Settings and try again.",
-            refused = "YouTube does not provide this song without signing in.",
+            str(R.string.youtube_requires_you_to_sign_in_to_liste),
+            refused = str(R.string.youtube_does_not_provide_this_song_witho),
         )
         connectionRefused(error) -> limited()
-        else -> IOException("Could not load this song. Please try again.")
+        else -> IOException(str(R.string.could_not_load_this_song_please_try_agai))
     }
 
     /**
@@ -947,7 +948,7 @@ class MusicRepository(
         val info = streamInfo(videoId)
         val hls = info.hlsUrl
         if (hls.isNullOrBlank()) {
-            throw IOException("This live stream can't be played right now.")
+            throw IOException(str(R.string.this_live_stream_can_t_be_played_right_n))
         }
         return hls
     }
@@ -964,7 +965,7 @@ class MusicRepository(
         limitedAt = System.currentTimeMillis()
         throw limited()
     } catch (error: ContentNotAvailableException) {
-        throw IOException("This video is no longer available on YouTube Music.")
+        throw IOException(str(R.string.this_video_is_no_longer_available_on_you))
     } catch (error: ExtractionException) {
         // The app shows a guess in plain words: this is what was really said.
         Log.d(TAG, "Extractor, $videoId: $error (${error.cause})")
@@ -973,15 +974,13 @@ class MusicRepository(
     }
 
     private fun limited() = NeedsAccountException(
-        "YouTube has temporarily limited playback without an account from this connection. " +
-            "Sign in in Settings, try another network or try again later.",
-        refused = "YouTube has temporarily limited playback from this connection, and without Premium " +
-            "it does not deliver the audio to your account here. Try another network or try later.",
+        str(R.string.youtube_has_temporarily_limited_playback_2),
+        refused = str(R.string.youtube_has_temporarily_limited_playback),
     )
 
     private fun ageRestricted() = NeedsAccountException(
-        "Age-restricted content. Sign in in Settings and try again.",
-        refused = "This song is age-restricted and YouTube does not deliver it to your account here.",
+        str(R.string.age_restricted_content_sign_in_in_settin),
+        refused = str(R.string.this_song_is_age_restricted_and_youtube),
     )
 
     /** Turns the extractor's English failure reasons into something readable in the app. */
@@ -989,18 +988,18 @@ class MusicRepository(
         val text = raw.orEmpty()
         return when {
             text.contains("private", ignoreCase = true) ->
-                "This video is private and can't be played."
+                str(R.string.this_video_is_private_and_can_t_be_playe)
             text.contains("country", ignoreCase = true) ||
                 text.contains("geo", ignoreCase = true) ||
                 text.contains("blocked", ignoreCase = true) ->
-                "This video is not available in your country."
+                str(R.string.this_video_is_not_available_in_your_coun)
             text.contains("unavailable", ignoreCase = true) ||
                 text.contains("not available", ignoreCase = true) ||
                 text.contains("removed", ignoreCase = true) ->
-                "This video is no longer available on YouTube Music."
+                str(R.string.this_video_is_no_longer_available_on_you)
             text.contains("live", ignoreCase = true) ->
-                "This live stream has ended or can't be played right now."
-            else -> "Could not load this song. Please try again."
+                str(R.string.this_live_stream_has_ended_or_can_t_be_p)
+            else -> str(R.string.could_not_load_this_song_please_try_agai)
         }
     }
 

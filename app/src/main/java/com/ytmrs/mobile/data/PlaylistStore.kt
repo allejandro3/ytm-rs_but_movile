@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.data
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -45,7 +47,7 @@ data class UserPlaylist(
             val remote = o.optString("remote").takeIf { it.isNotBlank() && it != "null" }
             return UserPlaylist(
                 id = id,
-                name = o.optString("name").ifBlank { "My playlist" },
+                name = o.optString("name").ifBlank { str(R.string.my_playlist) },
                 tracks = o.optJSONArray("tracks")?.toTrackList().orEmpty(),
                 createdAt = o.optLong("at"),
                 remoteId = remote,
@@ -58,7 +60,7 @@ data class UserPlaylist(
 fun UserPlaylist.toCollection(): Collection = Collection(
     url = url,
     title = name,
-    subtitle = "My playlist",
+    subtitle = str(R.string.my_playlist),
     thumbnail = tracks.firstOrNull()?.thumbnail,
     type = CollectionType.PLAYLIST,
     count = tracks.size.toLong(),
@@ -96,7 +98,7 @@ class PlaylistStore(context: Context) {
     fun create(name: String, tracks: List<Track> = emptyList(), remoteId: String? = null): UserPlaylist {
         val playlist = UserPlaylist(
             id = "pl-${System.currentTimeMillis()}-${(Math.random() * 1000).toInt()}",
-            name = name.ifBlank { "My playlist" },
+            name = name.ifBlank { str(R.string.my_playlist) },
             tracks = tracks,
             createdAt = System.currentTimeMillis(),
             remoteId = remoteId,
@@ -106,7 +108,7 @@ class PlaylistStore(context: Context) {
         return playlist
     }
 
-    fun rename(id: String, name: String) = edit(id) { it.copy(name = name.ifBlank { "My playlist" }) }
+    fun rename(id: String, name: String) = edit(id) { it.copy(name = name.ifBlank { str(R.string.my_playlist) }) }
 
     fun remove(id: String) {
         _playlists.update { current -> current.filterNot { it.id == id } }

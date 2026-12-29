@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.ui.screens
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
@@ -77,10 +79,10 @@ fun GoogleSignInWindow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, contentDescription = "Close sign-in")
+                Icon(Icons.Rounded.Close, contentDescription = str(R.string.close_sign_in))
             }
             Column(Modifier.weight(1f)) {
-                Text("Sign in with Google", style = MaterialTheme.typography.titleMedium)
+                Text(str(R.string.sign_in_with_google), style = MaterialTheme.typography.titleMedium)
                 // Whose page this is: nobody should type a password without seeing it.
                 Text(
                     host,

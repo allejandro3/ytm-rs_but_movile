@@ -1,5 +1,7 @@
 package com.ytmrs.mobile.data
 
+import com.ytmrs.mobile.str
+import com.ytmrs.mobile.R
 import android.Manifest
 import android.content.ContentValues
 import android.content.Context
@@ -160,7 +162,7 @@ class DownloadManager(
         runCatching {
             val resolved = repository.resolveDownloadAudioBlocking(track.id)
             if (resolved.mimeType == AudioClient.HLS_MIME) {
-                throw IOException("This live stream can't be downloaded.")
+                throw IOException(str(R.string.this_live_stream_can_t_be_downloaded))
             }
             val request = Request.Builder()
                 .url(resolved.url)
