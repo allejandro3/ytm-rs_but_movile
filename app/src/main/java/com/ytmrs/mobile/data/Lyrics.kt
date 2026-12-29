@@ -1,6 +1,7 @@
 package com.ytmrs.mobile.data
 
 import android.util.Log
+import com.ytmrs.mobile.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -344,7 +345,7 @@ class LyricsRepository(
         const val MAX_CACHE = 120
         const val MAX_FILES = 500
         val VIDEO_ID = Regex("[A-Za-z0-9_-]{1,64}")
-        val USER_AGENT = "aeri-mobile/0.1.0 (Android; lyrics)"
+        val USER_AGENT = "aeri-mobile/${BuildConfig.VERSION_NAME} (Android; lyrics)"
         val TIME_TAG = Regex("\\[(\\d{1,3}):(\\d{1,2})(?:[.:](\\d{1,3}))?]")
         val WORD_TAG = Regex("<\\d{1,3}:\\d{1,2}(?:[.:]\\d{1,3})?>")
         val OFFSET_TAG = Regex("\\[offset:\\s*([+-]?\\d+)]", RegexOption.IGNORE_CASE)

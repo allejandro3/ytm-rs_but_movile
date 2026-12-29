@@ -1,6 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// The key the published APKs are signed with. It is not in the repository: without the file
+// the release APK comes out unsigned (see "Publicar" in the README).
+val signingKey = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
 }
 
 android {
@@ -11,16 +20,28 @@ android {
         applicationId = "com.ytmrs.mobile"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.11.0"
 
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
+    signingConfigs {
+        if (!signingKey.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(signingKey.getProperty("storeFile"))
+                storePassword = signingKey.getProperty("storePassword")
+                keyAlias = signingKey.getProperty("keyAlias")
+                keyPassword = signingKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -36,6 +57,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {

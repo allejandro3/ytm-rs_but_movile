@@ -7,7 +7,7 @@ la interfaz está escrita en Kotlin + Jetpack Compose y la música se reproduce 
 
 ## Descarga
 
-Puedes descargar el archivo APK compilado de la aplicación directamente haciendo clic en [Descargar APK (v0.10.0)](https://github.com/allejandro3/ytm-rs_but_movile/releases/latest/download/YTM-rs_movile.apk) o visitando los [Releases de GitHub](https://github.com/allejandro3/ytm-rs_but_movile/releases).
+Puedes descargar el archivo APK compilado de la aplicación directamente haciendo clic en [Descargar APK (última versión)](https://github.com/allejandro3/ytm-rs_but_movile/releases/latest/download/YTM-rs_movile.apk) o visitando los [Releases de GitHub](https://github.com/allejandro3/ytm-rs_but_movile/releases).
 
 ![Inicio](shots/31_final_cold_home.png)
 
@@ -127,6 +127,25 @@ Las pruebas no necesitan teléfono, cuenta ni conexión (la red está simulada):
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest
 ```
+
+## Publicar
+
+1. Sube `versionCode` (Android lo usa para saber qué versión es más nueva) y `versionName` en
+   `app/build.gradle.kts`.
+2. Crea `keystore.properties` en la raíz con la clave de siempre. Android solo instala una versión
+   sobre otra si las dos llevan la misma firma, así que guárdala bien; el archivo no se sube a Git.
+
+   ```properties
+   storeFile=C:/ruta/a/tu-clave.jks
+   storePassword=…
+   keyAlias=…
+   keyPassword=…
+   ```
+
+3. Genera el APK con `.\gradlew.bat :app:assembleRelease`. Queda firmado en
+   `app/build/outputs/apk/release/app-release.apk`; sin ese archivo sale sin firmar y no se instala.
+4. Al publicarlo en Releases, llámalo `YTM-rs_movile.apk`: el enlace de descarga de arriba usa ese
+   nombre.
 
 ## Arquitectura
 

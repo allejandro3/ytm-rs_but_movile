@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.ytmrs.mobile.data.Account
+import com.ytmrs.mobile.BuildConfig
 import com.ytmrs.mobile.data.AccountChannel
 import com.ytmrs.mobile.data.Prefs
 import com.ytmrs.mobile.ui.theme.AccentOptions
@@ -419,7 +420,7 @@ fun SettingsScreen(
             item {
                 HorizontalDivider()
                 SettingsSection("Acerca de")
-                SettingsInfo("Aeri Mobile", "Versión 0.1.0")
+                SettingsInfo("Aeri Mobile", "Versión ${BuildConfig.VERSION_NAME}")
                 SettingsInfo(
                     "Motor de música",
                     "NewPipeExtractor (GPL-3.0). Búsqueda, álbumes, playlists y audio de YouTube Music.",
