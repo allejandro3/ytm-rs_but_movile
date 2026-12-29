@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +55,8 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbDownOffAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -83,6 +86,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -129,6 +133,10 @@ fun PlayerScreen(
     onCycleRepeat: () -> Unit,
     onToggleLike: () -> Unit,
     onOpenQueue: () -> Unit,
+    isDisliked: Boolean = false,
+    onToggleDislike: () -> Unit = {},
+    /** Opens the page of the song's artist. */
+    onOpenArtist: (Track) -> Unit = {},
     onDismissError: () -> Unit,
     lyrics: LyricsUiState = LyricsUiState.Idle,
     lyricsVisible: Boolean = false,
@@ -304,6 +312,16 @@ fun PlayerScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .clickable(
+                                    // "YouTube Music" stands for a song without a known artist.
+                                    enabled = track.artistId != null ||
+                                        track.artistName != "YouTube Music",
+                                    onClickLabel = "Ver artista",
+                                    onClick = { onOpenArtist(track) },
+                                )
+                                .padding(vertical = 4.dp),
                         )
                     }
                     val context = LocalContext.current
@@ -315,11 +333,15 @@ fun PlayerScreen(
                             "https://www.youtube.com/watch?v=${track.id}"
                         }
                     }
+                    // Four buttons share the row with the title: a little narrower each, so
+                    // the name of the song still fits.
+                    val button = Modifier.size(40.dp)
                     IconButton(
                         onClick = {
                             clipboardManager.setText(AnnotatedString(songUrl))
                             Toast.makeText(context, "Enlace copiado al portapapeles", Toast.LENGTH_SHORT).show()
                         },
+                        modifier = button,
                     ) {
                         Icon(
                             Icons.Rounded.Share,
@@ -327,7 +349,14 @@ fun PlayerScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(onClick = onToggleLike) {
+                    IconButton(onClick = onToggleDislike, modifier = button) {
+                        Icon(
+                            if (isDisliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
+                            contentDescription = if (isDisliked) "Quitar No me gusta" else "No me gusta",
+                            tint = if (isDisliked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = onToggleLike, modifier = button) {
                         Icon(
                             if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = "Me gusta",
@@ -340,6 +369,7 @@ fun PlayerScreen(
                         onDownload = onDownload,
                         onRemove = onRemoveDownload,
                         onCancel = onCancelDownload,
+                        modifier = if (track.isLive) Modifier else button,
                     )
                 }
 

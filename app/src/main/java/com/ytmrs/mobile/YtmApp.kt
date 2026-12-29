@@ -3,9 +3,14 @@ package com.ytmrs.mobile
 import android.app.Application
 import com.ytmrs.mobile.data.DownloadManager
 import com.ytmrs.mobile.data.FeedCache
+import com.ytmrs.mobile.data.InnerTube
 import com.ytmrs.mobile.data.LibraryStore
 import com.ytmrs.mobile.data.LibrarySync
 import com.ytmrs.mobile.data.LocalProfileStore
+import com.ytmrs.mobile.data.LoudnessStore
+import com.ytmrs.mobile.data.MusicLink
+import com.ytmrs.mobile.data.QueueStore
+import com.ytmrs.mobile.data.SponsorBlock
 import com.ytmrs.mobile.data.LyricsRepository
 import com.ytmrs.mobile.data.MusicRepository
 import com.ytmrs.mobile.data.NewPipeDownloader
@@ -13,6 +18,7 @@ import com.ytmrs.mobile.data.PlaylistStore
 import com.ytmrs.mobile.data.Prefs
 import com.ytmrs.mobile.data.SessionStore
 import com.ytmrs.mobile.data.VisitorStore
+import com.ytmrs.mobile.data.WebPlayerDecoder
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -27,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class YtmApp : Application() {
@@ -49,9 +56,14 @@ class YtmApp : Application() {
         private set
     lateinit var downloads: DownloadManager
         private set
-    /** Lyrics come from LRCLIB, not from YouTube: no account is needed for them. */
+    /** Lyrics come from LRCLIB and YouTube Music's own tab; no account is needed for them. */
     lateinit var lyrics: LyricsRepository
         private set
+    /** The queue as it was left, for the next time. */
+    val queueStore by lazy { QueueStore(File(filesDir, "queue.json")) }
+    /** How loud each song is, for bringing them all to the same volume. */
+    val loudness by lazy { LoudnessStore(this) }
+    val sponsorBlock by lazy { SponsorBlock() }
     /** Keeps the phone's library and the account's one the same thing when signed in. */
     lateinit var librarySync: LibrarySync
         private set
@@ -66,6 +78,18 @@ class YtmApp : Application() {
      */
     private val _sharedCookieText = MutableStateFlow<String?>(null)
     val sharedCookieText: StateFlow<String?> = _sharedCookieText.asStateFlow()
+
+    /** A YouTube Music link opened or shared with the app, until the UI has opened it. */
+    private val _link = MutableStateFlow<MusicLink?>(null)
+    val link: StateFlow<MusicLink?> = _link.asStateFlow()
+
+    fun offerLink(link: MusicLink) {
+        _link.value = link
+    }
+
+    fun consumeLink() {
+        _link.value = null
+    }
 
     fun offerSharedCookieText(text: String) {
         _sharedCookieText.value = text
@@ -85,13 +109,20 @@ class YtmApp : Application() {
             session,
             visitor,
             FeedCache(this),
+            InnerTube(session, visitor, WebPlayerDecoder(this)).apply {
+                onLoudness = { videoId, db -> loudness.put(videoId, db) }
+            },
         )
         library = LibraryStore(this)
         playlists = PlaylistStore(this)
         prefs = Prefs(this)
-        downloads = DownloadManager(this, repository)
+        lyrics = LyricsRepository(
+            directory = File(filesDir, "lyrics"),
+            youtube = repository::youtubeLyricsBlocking,
+            isKept = { id -> downloads.isDownloaded(id) },
+        )
+        downloads = DownloadManager(this, repository, prefs) { track -> lyrics.lyricsFor(track) }
         downloads.pruneMissingFiles()
-        lyrics = LyricsRepository()
         librarySync = LibrarySync(repository, session, library)
         startSessionKeepAlive()
         scheduleSessionRotation()
@@ -129,6 +160,7 @@ class YtmApp : Application() {
         sessionKeepAlive = appScope.launch {
             while (isActive) {
                 repository.keepSessionAlive()
+                repository.prepareAccountAudio()
                 delay(SESSION_ROTATION_INTERVAL_MS)
             }
         }

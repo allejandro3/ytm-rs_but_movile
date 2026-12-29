@@ -1,12 +1,15 @@
 package com.ytmrs.mobile.data
 
+import android.Manifest
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -94,7 +97,13 @@ data class DownloadProgress(
  * [com.ytmrs.mobile.playback.YtmDataSourceFactory] checks the local file first and only
  * asks NewPipeExtractor for a stream URL when the song was not downloaded.
  */
-class DownloadManager(context: Context, private val repository: MusicRepository) {
+class DownloadManager(
+    private val context: Context,
+    private val repository: MusicRepository,
+    private val prefs: Prefs,
+    /** Asks for a song's lyrics so they are kept on the phone with it. */
+    private val saveLyrics: suspend (Track) -> Unit = {},
+) {
     private val directory = File(context.filesDir, "downloads").apply { mkdirs() }
     private val sp = context.getSharedPreferences("ytm_downloads", Context.MODE_PRIVATE)
 
@@ -149,10 +158,13 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
         partial.delete()
         _progress.update { it + (track.id to DownloadProgress()) }
         runCatching {
-            val audioUrl = repository.resolveAudioUrlBlocking(track.id)
+            val resolved = repository.resolveDownloadAudioBlocking(track.id)
+            if (resolved.mimeType == AudioClient.HLS_MIME) {
+                throw IOException("Este directo no se puede descargar.")
+            }
             val request = Request.Builder()
-                .url(audioUrl)
-                .header("User-Agent", USER_AGENT)
+                .url(resolved.url)
+                .header("User-Agent", resolved.userAgent)
                 .build()
             val call = client.newCall(request)
             activeCalls[track.id] = call
@@ -218,9 +230,11 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
                     discardFiles(track.id)
                 } else {
                     _progress.update { it - track.id }
+                    finishDownload(track)
                 }
             }
-            .onFailure {
+            .onFailure { error ->
+                Log.d(LIBRARY_TAG, "Descarga de ${track.id} falló: $error")
                 activeCalls.remove(track.id)
                 if (cancelCleanup(track.id)) {
                     discardFiles(track.id)
@@ -229,6 +243,21 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
                 }
             }
     }
+
+    /** What goes with a song once it is saved. None of it can undo the download. */
+    private suspend fun finishDownload(track: Track) {
+        if (prefs.exportDownloads.value && canExport()) {
+            metadataFor(track.id)?.let { exportToPublicMusic(context, it) }
+        }
+        saveLyrics(track)
+    }
+
+    /** Whether the Music folder can be written to now: only Android 8 and 9 ask for permission. */
+    fun canExport(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ||
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+        ) == PackageManager.PERMISSION_GRANTED
 
     private fun wasCancelled(id: String) = cancelledIds.contains(id)
 
@@ -311,7 +340,7 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
      */
     fun exportToPublicMusic(context: Context, entry: DownloadEntry): ExportResult {
         val srcFile = fileFor(entry.id) ?: return ExportResult.FAILED
-        val displayName = "${entry.artist} - ${entry.title}.m4a"
+        val displayName = exportFileName(entry.artist, entry.title)
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val resolver = context.contentResolver
@@ -322,7 +351,7 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
                     put(MediaStore.Audio.Media.ALBUM, "YouTube Music")
                     put(MediaStore.Audio.Media.DISPLAY_NAME, displayName)
                     put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4")
-                    put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/YTM")
+                    put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/Aeri")
                     put(MediaStore.Audio.Media.IS_PENDING, 1)
                 }
                 val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, contentValues)
@@ -335,13 +364,14 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
                 resolver.update(uri, contentValues, null, null)
                 ExportResult.EXPORTED
             } else {
-                val musicDir = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC),
-                    "YTM",
-                )
+                val music = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+                val musicDir = File(music, "Aeri")
                 musicDir.mkdirs()
                 val destFile = File(musicDir, displayName)
-                if (destFile.isFile && destFile.length() > 0) return ExportResult.ALREADY_THERE
+                // Before the app was renamed they went to Música/YTM.
+                if (listOf(destFile, File(music, "YTM/$displayName")).any { it.length() > 0 }) {
+                    return ExportResult.ALREADY_THERE
+                }
                 srcFile.copyTo(destFile, overwrite = true)
                 MediaScannerConnection.scanFile(
                     context,
@@ -525,6 +555,10 @@ class DownloadManager(context: Context, private val repository: MusicRepository)
                 "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     }
 }
+
+/** "Artista - Canción.m4a" without what a file name cannot hold ("AC/DC" is not a folder). */
+fun exportFileName(artist: String, title: String): String =
+    "$artist - $title".replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().take(120) + ".m4a"
 
 fun formatBytes(bytes: Long): String {
     if (bytes <= 0) return "0 MB"

@@ -1,8 +1,6 @@
 package com.ytmrs.mobile.ui
 
-import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.core.content.ContextCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -18,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
@@ -50,8 +49,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ytmrs.mobile.YtmApp
 import com.ytmrs.mobile.data.Collection
 import com.ytmrs.mobile.data.DownloadEntry
+import com.ytmrs.mobile.data.ExportResult
+import com.ytmrs.mobile.data.MusicLink
 import com.ytmrs.mobile.data.Track
-import com.ytmrs.mobile.data.localPlaylistIdOf
 import com.ytmrs.mobile.playback.DownloadService
 import com.ytmrs.mobile.playback.PlayerViewModel
 import com.ytmrs.mobile.ui.components.DownloadUi
@@ -63,6 +63,8 @@ import com.ytmrs.mobile.ui.screens.ArtistScreen
 import com.ytmrs.mobile.ui.screens.ArtistViewModel
 import com.ytmrs.mobile.ui.screens.CollectionScreen
 import com.ytmrs.mobile.ui.screens.CollectionViewModel
+import com.ytmrs.mobile.ui.screens.ExploreScreen
+import com.ytmrs.mobile.ui.screens.ExploreViewModel
 import com.ytmrs.mobile.ui.screens.HomeScreen
 import com.ytmrs.mobile.ui.screens.HomeViewModel
 import com.ytmrs.mobile.ui.screens.LibraryScreen
@@ -75,9 +77,11 @@ import com.ytmrs.mobile.ui.screens.SearchScreen
 import com.ytmrs.mobile.ui.screens.SearchViewModel
 import com.ytmrs.mobile.ui.screens.SettingsScreen
 import com.ytmrs.mobile.ui.theme.YtmTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun YtmRoot() {
@@ -94,6 +98,7 @@ fun YtmRoot() {
     YtmTheme(themeMode = themeMode, accentHex = accent) {
         val homeViewModel: HomeViewModel = viewModel()
         val searchViewModel: SearchViewModel = viewModel()
+        val exploreViewModel: ExploreViewModel = viewModel()
         val libraryViewModel: LibraryViewModel = viewModel()
         val collectionViewModel: CollectionViewModel = viewModel()
         val artistViewModel: ArtistViewModel = viewModel()
@@ -108,6 +113,7 @@ fun YtmRoot() {
             accountViewModel.selection.drop(1).collect {
                 app.repository.onSessionChanged()
                 app.librarySync.onSessionChanged()
+                libraryViewModel.onSessionChanged()
                 homeViewModel.refresh(force = true)
                 libraryViewModel.sync()
             }
@@ -117,6 +123,8 @@ fun YtmRoot() {
         val liked by playerViewModel.liked.collectAsStateWithLifecycle()
         val lyricsState by playerViewModel.lyrics.collectAsStateWithLifecycle()
         val autoplayOn by playerViewModel.autoplay.collectAsStateWithLifecycle()
+        val disliked by playerViewModel.disliked.collectAsStateWithLifecycle()
+        val exportDownloads by app.prefs.exportDownloads.collectAsStateWithLifecycle()
         val filterExplicit by app.prefs.filterExplicit.collectAsStateWithLifecycle()
         val equalizerEnabled by app.prefs.equalizerEnabled.collectAsStateWithLifecycle()
         val equalizerPreset by app.prefs.equalizerPreset.collectAsStateWithLifecycle()
@@ -183,17 +191,23 @@ fun YtmRoot() {
         val context = LocalContext.current
         val coroutineScope = rememberCoroutineScope()
 
-        /** The export waiting for the Android 8/9 storage permission, when it is asked. */
-        var pendingExport by remember { mutableStateOf<DownloadEntry?>(null) }
+        /** What was waiting for the Android 8/9 storage permission, when it is asked. */
+        var afterPermission by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-        fun exportEntry(entry: DownloadEntry) {
-            val result = app.downloads.exportToPublicMusic(context, entry)
+        fun exportEntries(entries: List<DownloadEntry>) {
             coroutineScope.launch {
+                val results = withContext(Dispatchers.IO) {
+                    entries.map { app.downloads.exportToPublicMusic(context, it) }
+                }
+                val exported = results.count { it == ExportResult.EXPORTED }
+                val failed = results.count { it == ExportResult.FAILED }
                 snackbarHostState.showSnackbar(
-                    when (result) {
-                        com.ytmrs.mobile.data.ExportResult.EXPORTED -> "Exportado a Música/YTM"
-                        com.ytmrs.mobile.data.ExportResult.ALREADY_THERE -> "Ya estaba en Música/YTM"
-                        com.ytmrs.mobile.data.ExportResult.FAILED -> "No se pudo exportar la canción"
+                    when {
+                        failed == 1 && results.size == 1 -> "No se pudo exportar la canción"
+                        failed > 0 -> "No se pudieron exportar $failed de ${results.size} canciones"
+                        exported == 0 -> "Ya estaba en Música"
+                        exported == 1 -> "Exportado a Música/Aeri"
+                        else -> "$exported canciones exportadas a Música/Aeri"
                     },
                 )
             }
@@ -205,16 +219,25 @@ fun YtmRoot() {
         val exportPermission = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission(),
         ) { granted ->
-            val entry = pendingExport
-            pendingExport = null
-            if (granted && entry != null) {
-                exportEntry(entry)
-            } else if (entry != null) {
+            val action = afterPermission
+            afterPermission = null
+            if (granted) {
+                action?.invoke()
+            } else if (action != null) {
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
                         "Sin permiso de almacenamiento no se puede exportar en Android 8 y 9.",
                     )
                 }
+            }
+        }
+
+        fun withExportPermission(action: () -> Unit) {
+            if (app.downloads.canExport()) {
+                action()
+            } else {
+                afterPermission = action
+                exportPermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
             }
         }
 
@@ -235,20 +258,7 @@ fun YtmRoot() {
                         }
                         return@TrackRowActions
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        exportEntry(entry)
-                    } else {
-                        val granted = ContextCompat.checkSelfPermission(
-                            context,
-                            android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                        if (granted) {
-                            exportEntry(entry)
-                        } else {
-                            pendingExport = entry
-                            exportPermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                        }
-                    }
+                    withExportPermission { exportEntries(listOf(entry)) }
                 },
             )
         }
@@ -294,12 +304,17 @@ fun YtmRoot() {
             }
         }
 
+        LaunchedEffect(Unit) {
+            collectionViewModel.notices.collect { snackbarHostState.showSnackbar(it) }
+        }
+
         val openCollection: (Collection) -> Unit = { collection ->
             collectionUrl = collection.url
         }
 
-        /** The id of the phone's own playlist that is open, when it is one of them. */
-        val collectionLocalId = collectionUrl?.let { localPlaylistIdOf(it) }
+        // The id of the phone's own playlist that is open, when it is one of them. Asked of
+        // the page and not of its address: one opened from the account may be the phone's too.
+        val openLocalId: () -> String? = { collectionViewModel.state.value.localId }
 
         val openArtist: (String, String?) -> Unit = { name, url ->
             artistName = name
@@ -321,6 +336,35 @@ fun YtmRoot() {
             closeArtist()
             if (query != null) searchViewModel.search(query)
             searchFocusRequest++
+        }
+
+        // A YouTube Music link opened or shared with the app: its song plays, its page opens.
+        val link by app.link.collectAsStateWithLifecycle()
+        LaunchedEffect(link) {
+            val target = link ?: return@LaunchedEffect
+            app.consumeLink()
+            showSettings = false
+            showLogin = false
+            showPlayer = false
+            // Not in this effect: taking the link out of the way is what ends it.
+            coroutineScope.launch {
+                val opened = runCatching {
+                    when (target) {
+                        is MusicLink.Song -> openSong(app, target)?.let { (tracks, at) -> play(tracks, at) }
+                        is MusicLink.Playlist -> {
+                            collectionUrl = "https://music.youtube.com/playlist?list=${target.id}"
+                            Unit
+                        }
+                        is MusicLink.Album -> app.repository.albumUrl(target.browseId)?.let { collectionUrl = it }
+                        is MusicLink.Artist -> {
+                            collectionUrl = null
+                            collectionViewModel.clear()
+                            openArtist("Artista", "https://www.youtube.com/channel/${target.channelId}")
+                        }
+                    }
+                }.getOrNull()
+                if (opened == null) snackbarHostState.showSnackbar("No se pudo abrir el enlace.")
+            }
         }
 
         LaunchedEffect(collectionUrl) {
@@ -370,6 +414,12 @@ fun YtmRoot() {
                                     onClick = { tab = 0 },
                                     icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
                                     label = { Text("Inicio") },
+                                )
+                                NavigationBarItem(
+                                    selected = tab == TAB_EXPLORE,
+                                    onClick = { tab = TAB_EXPLORE },
+                                    icon = { Icon(Icons.Rounded.Explore, contentDescription = null) },
+                                    label = { Text("Explorar") },
                                 )
                                 NavigationBarItem(
                                     selected = tab == 1,
@@ -428,17 +478,26 @@ fun YtmRoot() {
                             onCancelAll = onCancelAll,
                             onRemoveAll = onRemoveAll,
                             actions = actions,
-                            onRenameLocal = { name ->
-                                collectionLocalId?.let { playlistsViewModel.rename(it, name) }
+                            onRename = { name ->
+                                openLocalId()?.let { playlistsViewModel.rename(it, name) }
+                                    ?: collectionViewModel.renameRemote(name)
                             },
-                            onDeleteLocal = {
+                            onDelete = {
+                                val localId = openLocalId()
+                                if (localId == null) collectionViewModel.deleteRemote()
                                 // Deleted it is no longer open: the list closes with it.
                                 collectionUrl = null
                                 collectionViewModel.clear()
-                                collectionLocalId?.let { playlistsViewModel.delete(it) }
+                                localId?.let { playlistsViewModel.delete(it) }
                             },
-                            onRemoveLocalSong = { videoId ->
-                                collectionLocalId?.let { playlistsViewModel.removeSong(it, videoId) }
+                            onRemoveSong = { index ->
+                                val localId = openLocalId()
+                                if (localId == null) {
+                                    collectionViewModel.removeRemoteTrack(index)
+                                } else {
+                                    collectionViewModel.state.value.detail?.tracks?.getOrNull(index)
+                                        ?.let { playlistsViewModel.removeSong(localId, it.id) }
+                                }
                             },
                         )
                         artistName != null -> ArtistScreen(
@@ -467,6 +526,7 @@ fun YtmRoot() {
                                 loginPrefill = ""
                                 app.repository.onSessionChanged()
                                 app.librarySync.onSessionChanged()
+                                libraryViewModel.onSessionChanged()
                                 app.onSignedIn()
                                 showLogin = false
                                 // The Inicio must switch to the account now, without waiting
@@ -510,6 +570,15 @@ fun YtmRoot() {
                             onEqualizerPreset = playerViewModel::setEqualizerPreset,
                             onLoudnessNormalization = playerViewModel::setLoudnessNormalization,
                             onFilterExplicit = playerViewModel::setFilterExplicit,
+                            prefs = app.prefs,
+                            exportDownloads = exportDownloads,
+                            onExportDownloads = { on ->
+                                if (on) {
+                                    withExportPermission { app.prefs.setExportDownloads(true) }
+                                } else {
+                                    app.prefs.setExportDownloads(false)
+                                }
+                            },
                             onBack = { showSettings = false },
                             onLogin = { showLogin = true },
                             onGuestLogin = {
@@ -525,6 +594,7 @@ fun YtmRoot() {
                             onLogout = {
                                 app.session.signOut()
                                 app.repository.onSessionChanged()
+                                libraryViewModel.onSessionChanged()
                                 homeViewModel.refresh(force = true)
                             },
                             onLoadChannels = accountViewModel::loadChannels,
@@ -541,6 +611,12 @@ fun YtmRoot() {
                             onPlay = play,
                             onOpenSettings = { showSettings = true },
                             onLogin = { showLogin = true },
+                        )
+                        tab == TAB_EXPLORE -> ExploreScreen(
+                            viewModel = exploreViewModel,
+                            onOpenCollection = openCollection,
+                            onOpenArtist = { openArtist(it.name, it.url) },
+                            onPlay = play,
                         )
                         tab == 1 -> SearchScreen(
                             viewModel = searchViewModel,
@@ -565,6 +641,10 @@ fun YtmRoot() {
                             onOpenCollection = openCollection,
                             onOpenSettings = { showSettings = true },
                             actions = actions,
+                            onExportAll = { entries ->
+                                withExportPermission { exportEntries(entries) }
+                            },
+                            onOpenArtist = { openArtist(it.name, it.url) },
                         )
                         }
                     }
@@ -587,6 +667,17 @@ fun YtmRoot() {
                     onToggleShuffle = playerViewModel::toggleShuffle,
                     onCycleRepeat = playerViewModel::cycleRepeat,
                     onToggleLike = { currentTrack?.let(playerViewModel::toggleLike) },
+                    isDisliked = currentTrack != null && currentTrack.id in disliked,
+                    onToggleDislike = { currentTrack?.let(playerViewModel::toggleDislike) },
+                    onOpenArtist = { track ->
+                        // Whatever page was open would cover the artist's.
+                        collectionUrl = null
+                        collectionViewModel.clear()
+                        showSettings = false
+                        showLogin = false
+                        showPlayer = false
+                        openArtist(track.artistName, track.artistUrl)
+                    },
                     onOpenQueue = { showQueue = true },
                     onDismissError = playerViewModel::clearError,
                     lyrics = lyricsState,
@@ -666,6 +757,24 @@ fun YtmRoot() {
             )
         }
     }
+}
+
+/** The bottom bar's Explorar. The others keep the numbers they had: 0, 1 and 2. */
+private const val TAB_EXPLORE = 3
+
+/**
+ * The songs a link to one plays, and which goes first: its playlist when the link names one
+ * that has it, or else the song alone (autoplay follows it with its radio).
+ */
+private suspend fun openSong(app: YtmApp, link: MusicLink.Song): Pair<List<Track>, Int>? {
+    if (link.list != null && !link.list.startsWith("RD")) {
+        val tracks = runCatching {
+            app.repository.playlist("https://music.youtube.com/playlist?list=${link.list}").tracks
+        }.getOrDefault(emptyList())
+        val index = tracks.indexOfFirst { it.id == link.id }
+        if (index >= 0) return tracks to index
+    }
+    return app.repository.song(link.id)?.let { listOf(it) to 0 }
 }
 
 /**

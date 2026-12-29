@@ -10,10 +10,13 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.ytmrs.mobile.MainActivity
 import com.ytmrs.mobile.YtmApp
+import com.ytmrs.mobile.data.NeedsAccountException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +24,8 @@ import kotlinx.coroutines.flow.asStateFlow
 @UnstableApi
 class PlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
+    private var dataSourceFactory: YtmDataSourceFactory? = null
+    private var extras: PlaybackExtras? = null
 
     companion object {
         var equalizer: Equalizer? = null
@@ -59,15 +64,6 @@ class PlaybackService : MediaSessionService() {
                 if (preset in 0 until eq.numberOfPresets) eq.getPresetName(preset.toShort()) else null
             }.getOrNull()
 
-        fun setLoudnessNormalizationEnabled(enabled: Boolean) {
-            runCatching {
-                val le = loudnessEnhancer ?: return
-                le.enabled = enabled
-                if (enabled) {
-                    le.setTargetGain(1000)
-                }
-            }
-        }
 
         /** Called back with the preset names, so the settings row can list them. */
         fun readEqualizerPresets() {
@@ -88,9 +84,22 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
 
         val app = application as YtmApp
+        val dataSourceFactory = YtmDataSourceFactory(this, app.repository, app.downloads)
+        this.dataSourceFactory = dataSourceFactory
         val mediaSourceFactory = DefaultMediaSourceFactory(this)
-            .setDataSourceFactory(
-                YtmDataSourceFactory(this, app.repository, app.downloads),
+            .setDataSourceFactory(dataSourceFactory)
+            .setLoadErrorHandlingPolicy(
+                object : DefaultLoadErrorHandlingPolicy() {
+                    // A refusal is an answer, not a bad connection: it is not asked again.
+                    override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+                        if (generateSequence<Throwable>(info.exception) { it.cause }
+                                .any { it is NeedsAccountException }
+                        ) {
+                            C.TIME_UNSET
+                        } else {
+                            super.getRetryDelayMsFor(info)
+                        }
+                },
             )
 
         val player = ExoPlayer.Builder(this)
@@ -106,13 +115,32 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
 
+        // Before anything listens to the player: a queue put back is not a song starting.
+        val extras = PlaybackExtras(app, player) { loudnessEnhancer }
+        extras.restoreQueue()
+        this.extras = extras
+
         player.addListener(object : Player.Listener {
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 if (audioSessionId != C.AUDIO_SESSION_ID_UNSET) {
                     initAudioEffects(audioSessionId, app)
                 }
             }
+
+            // The next song is resolved and its head downloaded while this one plays, so
+            // neither YouTube's waits nor the first buffering land on the change of song.
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                prefetchNext(player, dataSourceFactory)
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) {
+                    prefetchNext(player, dataSourceFactory)
+                }
+            }
         })
+
+        extras.start()
 
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(
@@ -126,6 +154,15 @@ class PlaybackService : MediaSessionService() {
                 ),
             )
             .build()
+    }
+
+    /** Asks for the song after the current one to be staged in the background. */
+    private fun prefetchNext(player: Player, factory: YtmDataSourceFactory?) {
+        val target = factory ?: return
+        val index = player.nextMediaItemIndex
+        if (index == C.INDEX_UNSET || index < 0 || index >= player.mediaItemCount) return
+        val videoId = player.getMediaItemAt(index).mediaId
+        if (videoId.isNotBlank()) target.prefetch(videoId)
     }
 
     private fun initAudioEffects(sessionId: Int, app: YtmApp) {
@@ -144,11 +181,9 @@ class PlaybackService : MediaSessionService() {
             readEqualizerPresets()
 
             loudnessEnhancer?.release()
-            loudnessEnhancer = LoudnessEnhancer(sessionId).apply {
-                enabled = app.prefs.loudnessNormalization.value
-                if (enabled) setTargetGain(1000)
-            }
+            loudnessEnhancer = LoudnessEnhancer(sessionId)
         }
+        extras?.applyVolume()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
@@ -162,6 +197,10 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        extras?.release()
+        extras = null
+        dataSourceFactory?.release()
+        dataSourceFactory = null
         equalizer?.release()
         equalizer = null
         loudnessEnhancer?.release()

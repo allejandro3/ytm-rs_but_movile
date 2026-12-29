@@ -38,6 +38,11 @@ android {
         compose = true
     }
 
+    testOptions {
+        // Log and friends do nothing in unit tests instead of throwing.
+        unitTests.isReturnDefaultValues = true
+    }
+
     packaging {
         resources {
             excludes += setOf(
@@ -83,6 +88,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // Keeps the stored session rotated while the app is closed (see SessionRotationWorker).
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    testImplementation("junit:junit:4.13.2")
+    // Android's own org.json is only a stub outside a device.
+    testImplementation("org.json:json:20240303")
 
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1") {
         // Android has no javax.script; NewPipeExtractor's own JavaScript class talks

@@ -8,10 +8,17 @@ import com.ytmrs.mobile.data.Collection
 import com.ytmrs.mobile.data.CollectionType
 import com.ytmrs.mobile.data.PlaylistDetail
 import com.ytmrs.mobile.data.localPlaylistIdOf
+import com.ytmrs.mobile.data.playlistIdOfUrl
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class CollectionUiState(
     val loading: Boolean = false,
@@ -24,7 +31,10 @@ data class CollectionUiState(
     val localId: String? = null,
     /** That playlist also exists on the account, so deleting it goes there too. */
     val mirrored: Boolean = false,
-)
+) {
+    /** One of the user's own, on the phone or on the account: its songs and name are theirs. */
+    val editable: Boolean get() = localId != null || detail?.editable == true
+}
 
 class CollectionViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as YtmApp).repository
@@ -39,16 +49,27 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
 
     private var currentUrl: String? = null
 
+    /** Follows the phone's playlist that is open; it must stop when another one opens. */
+    private var following: Job? = null
+
+    /** Edits reach the account in the order they were made: each one counts on the last. */
+    private val edits = Mutex()
+
+    /** What to say when the account does not take a change. */
+    private val _notices = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val notices: SharedFlow<String> = _notices.asSharedFlow()
+
     fun load(url: String, force: Boolean = false) {
         if (!force && currentUrl == url && _state.value.detail != null) return
         currentUrl = url
+        following?.cancel()
         _state.value = CollectionUiState(loading = true)
         val localId = localPlaylistIdOf(url)
         if (localId != null) {
             loadLocal(localId)
             return
         }
-        val playlistId = com.ytmrs.mobile.data.playlistIdOfUrl(url)
+        val playlistId = playlistIdOfUrl(url)
         val matchingLocal = playlistId?.let { id ->
             playlists.playlists.value.firstOrNull { it.remoteId == id }
         }
@@ -76,7 +97,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
      * the playlist, and the screen open on it has to show that at once.
      */
     private fun loadLocal(id: String) {
-        viewModelScope.launch {
+        following = viewModelScope.launch {
             playlists.playlists.collect { list ->
                 val playlist = list.firstOrNull { it.id == id } ?: run {
                     // Deleted while it was open: there is nothing left to show.
@@ -108,6 +129,7 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
 
     fun clear() {
         currentUrl = null
+        following?.cancel()
         _state.value = CollectionUiState()
     }
 
@@ -156,43 +178,78 @@ class CollectionViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /** Moves a song to [toIndex]: here at once, and on the account's copy afterwards. */
     fun moveTrack(fromIndex: Int, toIndex: Int) {
-        val detail = _state.value.detail ?: return
+        val state = _state.value
+        val detail = state.detail ?: return
         if (fromIndex !in detail.tracks.indices || toIndex !in detail.tracks.indices) return
-        val localId = _state.value.localId
-        if (localId != null) {
-            playlists.moveSong(localId, fromIndex, toIndex)
-            val userPl = playlists.find(localId)
-            val remoteId = userPl?.remoteId
-            if (!remoteId.isNullOrBlank()) {
-                val trackToMove = detail.tracks.getOrNull(fromIndex)
-                val setVideoId = trackToMove?.setVideoId
-                if (!setVideoId.isNullOrBlank()) {
-                    val successorTrack = if (toIndex < detail.tracks.lastIndex) {
-                        detail.tracks.getOrNull(toIndex + 1)
-                    } else null
-                    viewModelScope.launch {
-                        repository.reorderRemotePlaylist(remoteId, setVideoId, successorTrack?.setVideoId)
-                    }
-                }
-            }
+        val track = detail.tracks[fromIndex]
+        val moved = detail.tracks.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+        if (state.localId != null) {
+            playlists.moveSong(state.localId, fromIndex, toIndex)
+            val remoteId = playlists.find(state.localId)?.remoteId ?: return
+            val after = moved.drop(toIndex + 1).map { it.id }
+            send { repository.moveInMirroredPlaylist(remoteId, track.id, after) }
         } else {
-            val playlistId = repository.playlistIdOf(Collection(detail.url, detail.title, detail.subtitle, detail.thumbnail, detail.type))
-            if (playlistId != null) {
-                val trackToMove = detail.tracks.getOrNull(fromIndex)
-                val setVideoId = trackToMove?.setVideoId
-                if (!setVideoId.isNullOrBlank()) {
-                    val successorTrack = if (toIndex < detail.tracks.lastIndex) {
-                        detail.tracks.getOrNull(toIndex + 1)
-                    } else null
-                    val updatedTracks = detail.tracks.toMutableList().apply {
-                        add(toIndex, removeAt(fromIndex))
-                    }
-                    _state.value = _state.value.copy(detail = detail.copy(tracks = updatedTracks))
-                    viewModelScope.launch {
-                        repository.reorderRemotePlaylist(playlistId, setVideoId, successorTrack?.setVideoId)
-                    }
-                }
+            val id = ownRemoteId() ?: return
+            show(detail.copy(tracks = moved))
+            // YouTube places a song before another one, or at the end when there is none.
+            send { repository.moveInRemotePlaylist(id, track, moved.getOrNull(toIndex + 1)) }
+        }
+    }
+
+    /** Takes one entry out of the account playlist that is open. */
+    fun removeRemoteTrack(index: Int) {
+        val detail = _state.value.detail ?: return
+        val id = ownRemoteId() ?: return
+        val track = detail.tracks.getOrNull(index) ?: return
+        show(detail.copy(tracks = detail.tracks - track))
+        send { repository.removeFromRemotePlaylist(id, listOf(track.id to track.setVideoId.orEmpty())) }
+    }
+
+    fun renameRemote(name: String) {
+        val detail = _state.value.detail ?: return
+        val id = ownRemoteId() ?: return
+        show(detail.copy(title = name))
+        send {
+            repository.renameRemotePlaylist(id, name).also { ok ->
+                if (ok) library.renamePlaylist(detail.url, name)
+            }
+        }
+    }
+
+    /** Deletes the account playlist that is open; it leaves the library once YouTube says so. */
+    fun deleteRemote() {
+        val detail = _state.value.detail ?: return
+        val id = ownRemoteId() ?: return
+        send {
+            repository.deleteRemotePlaylist(id).also { ok ->
+                if (ok) library.playlists.value.firstOrNull { it.url == detail.url }
+                    ?.let(library::togglePlaylist)
+            }
+        }
+    }
+
+    /** The id of the open playlist when it is one of the account's own. */
+    private fun ownRemoteId(): String? = _state.value.detail
+        ?.takeIf { it.editable }
+        ?.let { playlistIdOfUrl(it.url) }
+
+    private fun show(detail: PlaylistDetail) {
+        _state.value = _state.value.copy(detail = detail)
+    }
+
+    /**
+     * Sends a change already shown on screen. When the account does not take it the playlist
+     * is read again, so what is on screen is what the account really has.
+     */
+    private fun send(change: suspend () -> Boolean) {
+        val url = currentUrl
+        viewModelScope.launch {
+            if (edits.withLock { change() }) return@launch
+            _notices.emit("Tu cuenta de YouTube Music no ha aceptado el cambio.")
+            if (url != null && currentUrl == url && _state.value.localId == null) {
+                load(url, force = true)
             }
         }
     }

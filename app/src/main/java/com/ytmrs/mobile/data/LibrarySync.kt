@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.update
  *   waits for the network; if there is a session the change is also sent, and if that fails it
  *   is remembered in [MusicRepository]'s pending list and sent again on the next sync.
  * - [sync] reads the account's Me gusta and its playlists and rewrites the phone's copy. First
- *   it sends the pending changes, so an un-like that failed before does not come back, then it
- *   pushes the songs liked on the phone while signed out, so a fresh account learns them.
+ *   it sends the pending changes (the ones made signed out are among them), so a fresh account
+ *   learns them and an un-like that failed before does not come back.
  *
  * Everything here runs on the IO dispatcher through [MusicRepository]; this class only holds
  * state, so calling it twice in a row (login and the library tab opening) is harmless.
@@ -55,19 +55,25 @@ class LibrarySync(
         _error.value = null
         try {
             pushPending()
-            val accountLikes = repository.librarySongs()
-            val localLikes = library.liked.value
-            val accountIds = accountLikes.map { it.first.id }.toSet()
-            // Liked on the phone while signed out (or while Google was failing): tell the
-            // account about them, and keep them on the phone whether or not it answers.
-            val localOnly = localLikes.filterNot { it.id in accountIds }
-            localOnly.forEach { track ->
-                val ok = repository.setTrackLiked(track.id, liked = true)
-                if (!ok) library.addPending(
-                    PendingLibraryOp(track.id, LibraryOp.LIKE_SONG),
-                )
+            // A like taken away here that the account has not confirmed is still in its list:
+            // reading it back would undo the change.
+            val takenAway = library.pending.value
+                .filter { it.op == LibraryOp.UNLIKE_SONG || it.op == LibraryOp.DISLIKE_SONG }
+                .map { it.id }
+                .toSet()
+            val accountLikes = repository.likedSongs()?.filterNot { it.id in takenAway }
+            if (accountLikes != null) {
+                // The account's list is what counts: a song missing from it was un-liked
+                // somewhere else. Only a like made here that it has not confirmed is kept,
+                // and only those are ever sent: nothing is liked by comparing lists.
+                val unsent = library.pending.value
+                    .filter { it.op == LibraryOp.LIKE_SONG }
+                    .map { it.id }
+                    .toSet()
+                library.replaceLiked(library.liked.value.filter { it.id in unsent } + accountLikes)
+                // Liked on another device since: that is the newer opinion.
+                library.replaceDisliked(library.disliked.value - accountLikes.map { it.id }.toSet())
             }
-            library.replaceLiked(accountLikes.map { it.first } + localOnly)
 
             val accountPlaylists = repository.accountPlaylists()
             library.mergePlaylists(accountPlaylists)
@@ -78,7 +84,7 @@ class LibrarySync(
             }
 
             _syncedAt.value = System.currentTimeMillis()
-            if (accountLikes.isEmpty() && accountPlaylists.isEmpty() && accountHistory.isEmpty()) {
+            if (accountLikes.isNullOrEmpty() && accountPlaylists.isEmpty() && accountHistory.isEmpty()) {
                 _error.value = "No se ha podido leer la biblioteca de la cuenta."
                 return false
             }
@@ -97,6 +103,7 @@ class LibrarySync(
                 when (op.op) {
                     LibraryOp.LIKE_SONG -> repository.setTrackLiked(op.id, liked = true)
                     LibraryOp.UNLIKE_SONG -> repository.setTrackLiked(op.id, liked = false)
+                    LibraryOp.DISLIKE_SONG -> repository.setTrackDisliked(op.id)
                     LibraryOp.SAVE_PLAYLIST -> repository.setPlaylistSaved(op.id, saved = true)
                     LibraryOp.UNSAVE_PLAYLIST -> repository.setPlaylistSaved(op.id, saved = false)
                 }
@@ -114,17 +121,37 @@ class LibrarySync(
         val wasLiked = library.isLiked(track.id)
         val liked = !wasLiked
         library.toggleLiked(track)
+        if (liked) library.setDisliked(track.id, false)
+        rate(track.id, likeOp(liked))
+    }
+
+    /**
+     * Marks [track] "No me gusta", or takes the mark back. As on YouTube a song is one thing or
+     * the other, so disliking a liked one takes it out of Me gusta.
+     */
+    suspend fun toggleDislike(track: Track) {
+        val disliked = !library.isDisliked(track.id)
+        library.setDisliked(track.id, disliked)
+        if (disliked && library.isLiked(track.id)) library.toggleLiked(track)
+        rate(track.id, if (disliked) LibraryOp.DISLIKE_SONG else LibraryOp.UNLIKE_SONG)
+    }
+
+    /** Sends a song's rating to the account, or queues it when there is none or it fails. */
+    private suspend fun rate(id: String, op: LibraryOp) {
+        val change = PendingLibraryOp(id, op)
         if (!session.signedIn) {
-            library.addPending(PendingLibraryOp(track.id, likeOp(liked)))
+            library.addPending(change)
             return
         }
-        val ok = runCatching { repository.setTrackLiked(track.id, liked) }
-            .onFailure { Log.d(LIBRARY_TAG, "Me gusta falló: ${it.message}") }
-            .getOrDefault(false)
-        if (ok) {
-            library.removePending(PendingLibraryOp(track.id, likeOp(liked)))
+        val ok = if (op == LibraryOp.DISLIKE_SONG) {
+            repository.setTrackDisliked(id)
         } else {
-            library.addPending(PendingLibraryOp(track.id, likeOp(liked)))
+            repository.setTrackLiked(id, liked = op == LibraryOp.LIKE_SONG)
+        }
+        if (ok) {
+            library.settlePending(change)
+        } else {
+            library.addPending(change)
             _error.value = "La cuenta no ha confirmado el cambio; se reintentará al sincronizar."
         }
     }

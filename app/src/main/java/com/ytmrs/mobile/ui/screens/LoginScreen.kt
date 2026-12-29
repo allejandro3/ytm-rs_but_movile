@@ -67,6 +67,20 @@ fun LoginScreen(
     // asked, not that the cookies are wrong.
     verifyCookies: suspend (String) -> Result<Account?> = { Result.success(null) },
 ) {
+    var signingIn by remember { mutableStateOf(false) }
+    // The session Google's window ended in, on its way to being checked like a pasted one.
+    var captured by remember { mutableStateOf<String?>(null) }
+    if (signingIn) {
+        GoogleSignInWindow(
+            onSession = {
+                captured = it
+                signingIn = false
+            },
+            onClose = { signingIn = false },
+        )
+        return
+    }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -102,6 +116,11 @@ fun LoginScreen(
                 initialText = initialText,
                 verifyCookies = verifyCookies,
                 onLoggedIn = onLoggedIn,
+                captured = captured,
+                onSignIn = {
+                    captured = null
+                    signingIn = true
+                },
             )
             Spacer(Modifier.height(24.dp))
             HorizontalDivider()
@@ -112,12 +131,14 @@ fun LoginScreen(
     }
 }
 
-/** The only account door that works: a browser session pasted into the app. */
+/** The account doors: Google's own sign-in window, or a browser session pasted into the app. */
 @Composable
 private fun GoogleAccountSection(
     initialText: String,
     verifyCookies: suspend (String) -> Result<Account?>,
     onLoggedIn: (String) -> Unit,
+    captured: String?,
+    onSignIn: () -> Unit,
 ) {
     var text by remember(initialText) { mutableStateOf(initialText) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -129,6 +150,38 @@ private fun GoogleAccountSection(
     var unchecked by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
+
+    // Ask YouTube before storing anything: a session that does not work must be told apart
+    // from a working one, and from one that could not be checked, without waiting for the
+    // first request to fail.
+    suspend fun check(session: String, refused: String) {
+        error = null
+        unchecked = null
+        checking = true
+        val result = verifyCookies(session)
+        checking = false
+        result.fold(
+            onSuccess = { account ->
+                if (account != null) {
+                    onLoggedIn(session)
+                } else {
+                    unchecked = session
+                    error = refused
+                }
+            },
+            onFailure = {
+                unchecked = session
+                error = "No se pudo comprobar la sesión (¿sin conexión?). " +
+                    "Puedes guardarla igualmente."
+            },
+        )
+    }
+
+    LaunchedEffect(captured) {
+        captured?.let {
+            check(it, "YouTube no reconoció la sesión. Vuelve a iniciarla o pega las cookies.")
+        }
+    }
 
     // The usual path now is copying the cookies and opening this screen: when the clipboard
     // already holds a session, it is filled in instead of asking for a long-press paste.
@@ -147,10 +200,23 @@ private fun GoogleAccountSection(
     Spacer(Modifier.height(6.dp))
     Text(
         "El Inicio se personaliza según lo que escuchas y se abren las canciones que necesitan " +
-            "cuenta. Google no permite un botón de inicio de sesión dentro de apps de terceros, " +
-            "así que la sesión se toma de tu navegador.",
+            "cuenta. Se abre la página de Google dentro de la app, que solo guarda la sesión " +
+            "de YouTube, nunca tu contraseña.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(12.dp))
+    Button(
+        onClick = onSignIn,
+        enabled = !checking,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(if (checking) "Comprobando…" else "Iniciar sesión con Google")
+    }
+    Spacer(Modifier.height(18.dp))
+    Text(
+        "¿Google no te deja entrar ahí? Trae la sesión de tu navegador",
+        style = MaterialTheme.typography.titleSmall,
     )
     Spacer(Modifier.height(14.dp))
 
@@ -274,34 +340,12 @@ private fun GoogleAccountSection(
                     !looksLikeSession(session) -> error =
                         "Esa cabecera no contiene cookies de sesión de YouTube (SID/HSID " +
                             "y SAPISID)."
-                    else -> {
-                        error = null
-                        unchecked = null
-                        checking = true
-                        scope.launch {
-                            // Ask YouTube before storing anything: a paste that does not work
-                            // must be told apart from a working one, and from one that could
-                            // not be checked, without waiting for the first request to fail.
-                            val result = verifyCookies(session)
-                            checking = false
-                            result.fold(
-                                onSuccess = { account ->
-                                    if (account != null) {
-                                        onLoggedIn(session)
-                                    } else {
-                                        unchecked = session
-                                        error = "YouTube no reconoció estas cookies. Vuelve a " +
-                                            "exportarlas con music.youtube.com abierto y la " +
-                                            "sesión iniciada."
-                                    }
-                                },
-                                onFailure = {
-                                    unchecked = session
-                                    error = "No se pudo comprobar la sesión (¿sin conexión?). " +
-                                        "Puedes guardarla igualmente."
-                                },
-                            )
-                        }
+                    else -> scope.launch {
+                        check(
+                            session,
+                            "YouTube no reconoció estas cookies. Vuelve a exportarlas con " +
+                                "music.youtube.com abierto y la sesión iniciada.",
+                        )
                     }
                 }
             },
@@ -469,7 +513,7 @@ private fun isGoogleCookieDomain(domain: String): Boolean {
 }
 
 /** A YouTube session needs the signing cookie and the SID pair the browser keeps. */
-private fun looksLikeSession(header: String?): Boolean {
+internal fun looksLikeSession(header: String?): Boolean {
     if (header.isNullOrBlank()) return false
     val names = header.split(";").map { it.trim().substringBefore('=') }
     return names.any { it == "SAPISID" || it == "__Secure-3PAPISID" } &&

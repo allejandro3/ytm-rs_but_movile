@@ -21,7 +21,7 @@ val LightOutline = Color(0xFFCFC8D8)
 data class AccentOption(val name: String, val hex: String)
 
 val AccentOptions = listOf(
-    AccentOption("ytm-rs", "#FF4E45"),
+    AccentOption("Aeri", "#FF4E45"),
     AccentOption("Atardecer", "#FF8A4C"),
     AccentOption("Lila", "#C77DFF"),
     AccentOption("Océano", "#4EA8FF"),

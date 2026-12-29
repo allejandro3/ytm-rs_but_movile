@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.ytmrs.mobile.data.Account
 import com.ytmrs.mobile.data.AccountChannel
+import com.ytmrs.mobile.data.Prefs
 import com.ytmrs.mobile.ui.theme.AccentOptions
 
 @Composable
@@ -74,6 +75,9 @@ fun SettingsScreen(
     onEqualizerPreset: (Int) -> Unit,
     onLoudnessNormalization: (Boolean) -> Unit,
     onFilterExplicit: (Boolean) -> Unit,
+    exportDownloads: Boolean,
+    onExportDownloads: (Boolean) -> Unit,
+    prefs: Prefs,
     onBack: () -> Unit,
     onLogin: () -> Unit,
     onGuestLogin: () -> Unit,
@@ -283,6 +287,7 @@ fun SettingsScreen(
                     Spacer(Modifier.width(12.dp))
                     Switch(checked = autoplay, onCheckedChange = onAutoplay)
                 }
+                PlaybackSettings(prefs = prefs, signedIn = account != null)
                 Spacer(Modifier.size(10.dp))
                 HorizontalDivider()
                 SettingsSection("Audio")
@@ -359,7 +364,7 @@ fun SettingsScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text("Normalización de volumen", style = MaterialTheme.typography.titleSmall)
-                        Text("Realce constante de +1 dB (Loudness Enhancer), no una normalización por canción.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Iguala el volumen de las canciones según lo que YouTube mide de cada una.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = loudnessNormalization, onCheckedChange = onLoudnessNormalization)
                 }
@@ -377,6 +382,21 @@ fun SettingsScreen(
                         Text("Saca de las listas y de la radio las canciones marcadas como explícitas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = filterExplicit, onCheckedChange = onFilterExplicit)
+                }
+                Spacer(Modifier.size(10.dp))
+                HorizontalDivider()
+                SettingsSection("Descargas")
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text("Guardar copia en Música", style = MaterialTheme.typography.titleSmall)
+                        Text("Cada descarga nueva se copia también en Música/Aeri: la ven otros reproductores y sigue ahí si desinstalas la app. Ocupa el doble.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = exportDownloads, onCheckedChange = onExportDownloads)
                 }
             }
 
@@ -399,14 +419,15 @@ fun SettingsScreen(
             item {
                 HorizontalDivider()
                 SettingsSection("Acerca de")
-                SettingsInfo("YTM-rs Mobile", "Versión 0.1.0")
+                SettingsInfo("Aeri Mobile", "Versión 0.1.0")
                 SettingsInfo(
                     "Motor de música",
                     "NewPipeExtractor (GPL-3.0). Búsqueda, álbumes, playlists y audio de YouTube Music.",
                 )
                 SettingsInfo(
-                    "Inspirado en ytm-rs",
-                    "El cliente nativo de YouTube Music de grapedjuice, también GPL-3.0.",
+                    "Inspirado en Aeri",
+                    "El cliente de escritorio de YouTube Music de grapedjuice (antes ytm-rs), " +
+                        "también GPL-3.0. Esta es una app aparte, no una versión oficial suya.",
                 )
                 SettingsInfo(
                     "Aviso",

@@ -21,6 +21,8 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Queue
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbDownOffAlt
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -78,6 +80,8 @@ fun TrackQueueMenu(
 
     val likedTracks by app.library.liked.collectAsState(initial = emptyList())
     val isLiked = likedTracks.any { it.id == track.id }
+    val dislikedIds by app.library.disliked.collectAsState()
+    val isDisliked = track.id in dislikedIds
 
     val downloadedSongs by app.downloads.songs.collectAsState(initial = emptyList())
     val progressMap by app.downloads.progress.collectAsState(initial = emptyMap())
@@ -126,6 +130,20 @@ fun TrackQueueMenu(
                     scope.launch {
                         app.librarySync.toggleLike(track)
                     }
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(if (isDisliked) "Quitar No me gusta" else "No me gusta") },
+                leadingIcon = {
+                    Icon(
+                        if (isDisliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
+                        contentDescription = null,
+                        tint = if (isDisliked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                    )
+                },
+                onClick = {
+                    open = false
+                    scope.launch { app.librarySync.toggleDislike(track) }
                 },
             )
             DropdownMenuItem(

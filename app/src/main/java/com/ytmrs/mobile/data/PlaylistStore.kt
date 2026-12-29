@@ -69,7 +69,7 @@ fun isLocalPlaylistUrl(url: String): Boolean = url.startsWith("myplaylist://")
 
 /** The id a `myplaylist://` address holds, or null when it is not one of ours. */
 fun localPlaylistIdOf(url: String): String? =
-    url.removePrefix("myplaylist://").takeIf { it.isNotBlank() }
+    url.takeIf(::isLocalPlaylistUrl)?.removePrefix("myplaylist://")?.takeIf { it.isNotBlank() }
 
 /**
  * The playlists made in the app: their names and their songs, in SharedPreferences as small

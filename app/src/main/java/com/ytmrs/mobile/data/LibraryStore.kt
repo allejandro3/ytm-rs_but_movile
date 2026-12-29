@@ -11,7 +11,16 @@ import kotlinx.coroutines.flow.asStateFlow
  * connection (or Google fails), "Me gusta" and saving a playlist stay queued here and are sent
  * on the next sync, so the local mirror does not silently drift from the account.
  */
-enum class LibraryOp { LIKE_SONG, UNLIKE_SONG, SAVE_PLAYLIST, UNSAVE_PLAYLIST }
+enum class LibraryOp {
+    LIKE_SONG,
+    UNLIKE_SONG,
+    DISLIKE_SONG,
+    SAVE_PLAYLIST,
+    UNSAVE_PLAYLIST;
+
+    /** Whether it is about a song's rating, which only one of its ops can decide. */
+    val isRating: Boolean get() = this == LIKE_SONG || this == UNLIKE_SONG || this == DISLIKE_SONG
+}
 
 data class PendingLibraryOp(val id: String, val op: LibraryOp)
 
@@ -28,6 +37,10 @@ class LibraryStore(context: Context) {
 
     private val _liked = MutableStateFlow(readTracks("liked"))
     val liked: StateFlow<List<Track>> = _liked.asStateFlow()
+
+    /** Songs marked "No me gusta": never also liked, and left out of autoplay. */
+    private val _disliked = MutableStateFlow(readStrings("disliked").toSet())
+    val disliked: StateFlow<Set<String>> = _disliked.asStateFlow()
 
     private val _recent = MutableStateFlow(readTracks("recent"))
     val recent: StateFlow<List<Track>> = _recent.asStateFlow()
@@ -55,15 +68,21 @@ class LibraryStore(context: Context) {
         writePending(next)
     }
 
+    /** The account took [op]: neither it nor an older change to the same thing is owed. */
+    fun settlePending(op: PendingLibraryOp) {
+        val next = _pending.value.filterNot { it.id == op.id && sameKind(it.op, op.op) }
+        if (next.size == _pending.value.size) return
+        _pending.value = next
+        writePending(next)
+    }
+
     fun clearPending() {
         _pending.value = emptyList()
         sp.edit().remove("pending").apply()
     }
 
     /** True when both ops act on the same thing, so a repeated one is not a new one. */
-    private fun sameKind(a: LibraryOp, b: LibraryOp): Boolean =
-        (a == LibraryOp.LIKE_SONG || a == LibraryOp.UNLIKE_SONG) ==
-            (b == LibraryOp.LIKE_SONG || b == LibraryOp.UNLIKE_SONG)
+    private fun sameKind(a: LibraryOp, b: LibraryOp): Boolean = a.isRating == b.isRating
 
     private fun readPending(): List<PendingLibraryOp> = runCatching {
         val array = JSONArray(sp.getString("pending", "[]"))
@@ -101,6 +120,24 @@ class LibraryStore(context: Context) {
         val next = (collections + localOnly).distinctBy { it.url }
         _playlists.value = next
         writeCollections("playlists", next)
+    }
+
+    /** Shows a renamed account playlist by its new name without waiting for a sync. */
+    fun renamePlaylist(url: String, title: String) {
+        val next = _playlists.value.map { if (it.url == url) it.copy(title = title) else it }
+        _playlists.value = next
+        writeCollections("playlists", next)
+    }
+
+    fun isDisliked(id: String): Boolean = id in _disliked.value
+
+    fun setDisliked(id: String, disliked: Boolean) =
+        replaceDisliked(if (disliked) _disliked.value + id else _disliked.value - id)
+
+    fun replaceDisliked(ids: Set<String>) {
+        if (ids == _disliked.value) return
+        _disliked.value = ids
+        sp.edit().putString("disliked", JSONArray(ids.toList()).toString()).apply()
     }
 
     fun isLiked(id: String): Boolean = _liked.value.any { it.id == id }
@@ -161,6 +198,7 @@ class LibraryStore(context: Context) {
 
     fun clearAll() {
         _liked.value = emptyList()
+        _disliked.value = emptySet()
         _recent.value = emptyList()
         _playlists.value = emptyList()
         _searches.value = emptyList()

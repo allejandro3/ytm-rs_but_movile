@@ -1,7 +1,8 @@
-# YTM-rs Mobile
+# Aeri Mobile
 
 Cliente nativo de YouTube Music para Android, inspirado en el diseño y la estética de
-[ytm-rs](https://github.com/grapedjuice/ytm-rs). No es un port del código Rust ni un WebView:
+[Aeri](https://github.com/grapedjuice/aeri), que antes se llamaba ytm-rs (y esta app, YTM-rs Mobile).
+Es un proyecto aparte, no una versión oficial de Aeri. No es un port del código Rust ni un WebView:
 la interfaz está escrita en Kotlin + Jetpack Compose y la música se reproduce con Media3/ExoPlayer.
 
 ## Descarga
@@ -14,15 +15,20 @@ Puedes descargar el archivo APK compilado de la aplicación directamente haciend
 
 - **Inicio** con el feed real de YouTube Music (`FEmusic_home`): "Escuchado recientemente",
   mezclas para ti, novedades y listas de la comunidad, con secciones horizontales.
+- **Explorar**: álbumes y sencillos nuevos, listas de éxitos y artistas más escuchados del país, y los
+  estados de ánimo y géneros de YouTube Music.
 - **Búsqueda** de canciones, álbumes/playlists y artistas, con sugerencias e historial.
 - **Reproducción real** de YouTube Music usando NewPipeExtractor para resolver el audio. Con
-  sesión iniciada se pregunta antes al reproductor web firmado (`player` de WEB_REMIX), que es el
-  que devuelve la calidad de la cuenta (Opus de Premium en vez del bitrate anónimo) y reproduce
-  lo que necesita cuenta; si no contesta, el extractor resuelve la canción como siempre.
-- **Reproductor completo**: carátula, progreso, seek, aleatorio, repetir, anterior/siguiente y Me gusta.
-- **Letras sincronizadas** desde LRCLIB: la línea que suena se resalta y la lista la sigue sola;
-  tocar cualquier línea salta a ese momento. Si la fuente solo tiene texto sin tiempos, se muestra
-  como letra normal. No hace falta cuenta.
+  una cuenta Premium se pregunta antes al reproductor web firmado (`player` de WEB_REMIX), que es el
+  que devuelve su calidad (Opus o AAC de unos 256 kbps); después, a los demás reproductores que usa
+  el cliente de escritorio, y por último al extractor.
+- **Reproductor completo**: carátula, progreso, seek, aleatorio, repetir, anterior/siguiente, Me
+  gusta y No me gusta. Tocar el nombre del artista abre su página.
+- **Letras sincronizadas** desde LRCLIB, y desde la pestaña Letra de YouTube Music cuando LRCLIB no
+  la tiene con tiempos: la línea que suena se resalta y la lista la sigue sola; tocar cualquier
+  línea salta a ese momento. Si la fuente solo tiene texto sin tiempos, se muestra como letra
+  normal. Se guardan en el teléfono, también al descargar una canción, así que se ven sin conexión.
+  No hace falta cuenta.
 - **Cola de reproducción editable** (nativa de Media3): salto directo a cualquier canción,
   reordenar arrastrando el asa de la izquierda o con Subir/Bajar, quitar una canción, vaciar la
   cola dejando solo la que suena, y **Deshacer** en el aviso de quitado o vaciado. Además,
@@ -35,7 +41,7 @@ Puedes descargar el archivo APK compilado de la aplicación directamente haciend
   ha terminado, para que no haya silencio entre una y otra. El interruptor está en la cola y en
   Ajustes, y viene activado.
 - **Biblioteca sincronizada con la cuenta**: Me gusta y playlists se leen de la cuenta de Google
-  (`FEmusic_liked_videos` y la biblioteca de playlists), y un like o guardar una playlist se mandan
+  (la playlist `LM` y la biblioteca de playlists), y un like o guardar una playlist se mandan
   a la cuenta al momento. Si no hay red, el cambio se guarda y se envía en la siguiente
   sincronización. Sin sesión, todo sigue siendo local.
 - **Playlists propias**: desde el menú ⋮ de cualquier canción se puede crear una playlist con ella
@@ -44,6 +50,22 @@ Puedes descargar el archivo APK compilado de la aplicación directamente haciend
   canciones, y borrar. Con sesión se crean también en la cuenta de YouTube Music (privadas), así
   que aparecen en la app y en el resto de clientes; sin sesión se quedan en el teléfono y funcionan
   igual.
+- **Playlists de la cuenta editables**: las que son tuyas se pueden reordenar, renombrar y borrar, y
+  se les quitan canciones, desde su propia página. Si la cuenta no acepta un cambio, la app lo dice y
+  vuelve a mostrar lo que hay de verdad en ella.
+- **No me gusta**: desde el reproductor o el menú ⋮. Se manda a la cuenta (o queda pendiente sin
+  conexión), quita el Me gusta si lo tenía y deja la canción fuera de la radio automática.
+- **Sonido parejo**: la normalización de volumen lleva cada canción al mismo nivel con lo que YouTube
+  mide de ella (baja lo que haga falta y sube 6 dB como mucho). También se pueden saltar los
+  silencios y, en los vídeos musicales, lo que no es música según
+  [SponsorBlock](https://sponsor.ajay.app), al que no se le dice qué canción suena. Las tres cosas
+  están en Ajustes y vienen desactivadas.
+- **La cola no se pierde**: al volver a abrir la app sigue ahí, en pausa y donde se quedó.
+- **Enlaces de YouTube Music**: compartir con la app el enlace de una canción, álbum, playlist o
+  artista lo abre en ella. También se pueden abrir directamente; desde Android 12 hay que permitirlo
+  en los ajustes del sistema (Aplicaciones › Aeri Mobile › Abrir de forma predeterminada).
+- **Álbumes y artistas de la cuenta** en la Biblioteca, y, si se activa en Ajustes, lo que se escucha
+  en la app también se guarda en el historial de YouTube.
 - **Reproducción en segundo plano** con notificación multimedia y controles del sistema.
 - **Directos de YouTube Music** (radios y streams en vivo): se reproducen por HLS, el reproductor
   muestra la insignia **EN VIVO** y no ofrecen descarga.
@@ -55,10 +77,13 @@ Puedes descargar el archivo APK compilado de la aplicación directamente haciend
   (audio + carátula) desde la búsqueda, el artista, el álbum, el reproductor o la biblioteca;
   también hay un botón para bajarse un álbum o playlist enteros, y toda descarga en curso se
   puede cancelar. Un servicio en primer plano sigue descargando con la pantalla apagada y
-  muestra el progreso y un botón **Cancelar** en la notificación.
-- **Inicio de sesión con cuenta de Google** desde Ajustes (pantalla "Cuenta"), con las dos vías
-  que dejan un estado usable: pegar la sesión del navegador (cabecera `Cookie` o la exportación
-  JSON de Cookie-Editor, también desde el móvil) o **entrar como invitado**, un perfil local sin
+  muestra el progreso y un botón **Cancelar** en la notificación. Se pueden copiar a la carpeta
+  **Música/Aeri** una a una, todas a la vez desde la pestaña Descargas o automáticamente (Ajustes ›
+  Descargas › Guardar copia en Música): ahí las ven otros reproductores y siguen aunque se
+  desinstale la app.
+- **Inicio de sesión con cuenta de Google** desde Ajustes (pantalla "Cuenta"): con la propia página
+  de Google en una ventana de la app, pegando la sesión del navegador (cabecera `Cookie` o la
+  exportación JSON de Cookie-Editor, también desde el móvil) o **entrando como invitado**, un perfil local sin
   cuenta que guarda la biblioteca y el último feed en el teléfono. La sesión se guarda en la app;
   cerrar sesión borra las cookies. Al entrar o salir de la cuenta, el Inicio se recarga de
   inmediato con la identidad nueva, y **Actualizar** fuerza una petición real aunque la anterior
@@ -96,6 +121,12 @@ Puedes descargar el archivo APK compilado de la aplicación directamente haciend
 
 También puedes abrir la carpeta del proyecto directamente en Android Studio y ejecutar la
 configuración `app`.
+
+Las pruebas no necesitan teléfono, cuenta ni conexión (la red está simulada):
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
 
 ## Arquitectura
 
@@ -147,12 +178,33 @@ youtube.com (`playlist/get_add_to_playlist`), que es el único que dice qué pla
 canción: esa petición se firma como cliente WEB (nombre, versión y origen propios) y, si falla, no
 arrastra la sesión consigo porque el diálogo sigue sirviendo sin las marcas.
 
+Una playlist se lee de su propia página de YouTube Music (`InnerTube.playlistPage`), que trae todas
+las canciones, el `setVideoId` de cada una y, si es de la cuenta, la cabecera editable. Mover una
+canción es `ACTION_MOVE_VIDEO_BEFORE` con el `setVideoId` de la que queda detrás, o sin él para
+mandarla al final, como en el cliente de escritorio. Los cambios se mandan de uno en uno y en orden.
+Los álbumes y los mixes siguen leyéndose con NewPipeExtractor.
+
+`playback/PlaybackExtras.kt` acompaña al reproductor: aplica el volumen de cada canción
+(`LoudnessStore`), salta los tramos de `SponsorBlock`, guarda la cola (`QueueStore`) y avisa al
+historial de la cuenta. Explorar se lee con `InnerTube.moods`, `newAlbums` y `charts`, y los enlaces
+los interpreta `data/MusicLink.kt`.
+
+`MusicRepository.resolveAudio` decide a qué reproductor de YouTube se pide cada canción, en el mismo
+orden que el cliente de escritorio, y `data/AudioClient.kt` guarda con qué identidad hay que abrir
+cada URL. Para el audio de Premium, `InnerTube.audioStream` pide el `player` firmado con la marca de tiempo del
+reproductor web y `data/WebPlayerDecoder.kt` resuelve los dos retos de la URL (`sig` y `n`) con el
+solucionador EJS de yt-dlp (`assets/ejs`), el mismo que usa el cliente de escritorio. Se ejecuta en
+el motor de JavaScript del WebView del sistema, sin red ni archivos, y prepara cada versión del
+reproductor una sola vez. Antes de usar la URL se comprueba que responde también pasado el primer
+megabyte, que es donde YouTube corta las que no quiere servir enteras; si no, sigue el extractor.
+
 La página de artista se monta igual que NewPipe: se lee la ficha del canal
 (`ChannelInfo`, que trae banner, avatar, verificación y suscriptores) y sus pestañas
 `albums` y `playlists`; las canciones salen de la pestaña `tracks` si existe o, si no, de una
 búsqueda de YouTube Music filtrada por el nombre del artista. Los títulos se normalizan para
 quitar la repetición del artista y los sufijos de marketing ("Coldplay - Yellow (Official
-Video)" pasa a "Yellow"), como hace YouTube Music.
+Video)" pasa a "Yellow"), como hace YouTube Music. Si ese canal no tiene nada (pasa con muchos
+«- Topic»), las listas salen de la página del artista en YouTube Music (`InnerTube.artistLists`).
 
 Las descargas usan el mismo modelo de cola. `DownloadManager` resuelve la URL de audio con
 NewPipeExtractor y la copia con OkHttp a `filesDir/downloads/<id>.m4a` (más una carátula local),
@@ -171,9 +223,11 @@ mantiene la descarga con la app en segundo plano o la pantalla apagada y publica
 notificación el título en curso, el avance del lote ("3 de 13") y un botón **Cancelar**. Al
 terminar o cancelarse, el servicio se detiene y retira la notificación automáticamente.
 
-Las letras no salen de YouTube: `data/Lyrics.kt` las pide a [LRCLIB](https://lrclib.net) por
-título, artista y duración (con búsqueda de respaldo y limpando sufijos como «(Official Video)»),
-acepta LRC sincronizado o texto plano y cachea la respuesta para no repetir la petición. El
+`data/Lyrics.kt` pide las letras a [LRCLIB](https://lrclib.net) por título, artista y duración (con
+búsqueda de respaldo y limpiando sufijos como «(Official Video)») y acepta LRC sincronizado o texto
+plano. Si no la tiene con tiempos, la busca en la pestaña Letra de YouTube Music, sin mandar la
+cuenta. Lo encontrado se guarda en `filesDir/lyrics` (las 500 últimas, más las de las canciones
+descargadas); que falle la conexión no se recuerda como «no tiene letra». El
 `PlayerViewModel` las carga una vez por canción y `ui/screens/LyricsSheet.kt` resalta la línea
 actual, hace auto-scroll y salta al momento de la línea que se toca.
 
@@ -192,17 +246,21 @@ con el mismo `YtmDataSourceFactory` (que solo transforma las URI `ytm://`).
 
 La pantalla de inicio de sesión ofrece solo las puertas que dejan un estado usable:
 
-1. **Pegar la sesión del navegador**. Desde el móvil: instala Firefox para Android, añade la
+1. **Iniciar sesión con Google**. `ui/screens/GoogleSignInWindow.kt` abre la página de Google en un
+   WebView, como hace el cliente de escritorio, espera a que llegue a music.youtube.com y toma las
+   cookies de YouTube. La ventana enseña siempre de qué dominio es la página, no se hace pasar por
+   otro navegador y borra sus propias cookies al cerrarse. Google puede rechazarla según la cuenta;
+   para eso siguen las otras dos.
+2. **Pegar la sesión del navegador**. Desde el móvil: instala Firefox para Android, añade la
    extensión Cookie-Editor (código abierto), abre music.youtube.com con la sesión iniciada y
    exporta las cookies como «Header string» (o en JSON); pégalas en la app. Desde un ordenador:
    F12 → Red → una petición a music.youtube.com → cabecera `Cookie`. La pantalla trae los dos
    tutoriales y valida que existan `SID`/`HSID` y `SAPISID` antes de guardar.
-2. **Entrar como invitado**: un perfil local sin cuenta. La biblioteca ya era local y el feed de
+3. **Entrar como invitado**: un perfil local sin cuenta. La biblioteca ya era local y el feed de
    Inicio se guarda en `data/FeedCache.kt`, así que sigue ahí entre arranques y sin conexión.
 
-Se quitaron el WebView y Chrome Custom Tab: Google rechaza el WebView embebido y Chrome guarda
-sus cookies en su propio almacén, así que ninguno dejaba una sesión usable en la app (el Custom
-Tab solo servía para comprobar la cuenta). Tampoco se usa Credential Manager ni OAuth: el ID token
+No se usa Chrome Custom Tab: Chrome guarda sus cookies en su propio almacén y no deja una sesión
+usable en la app. Tampoco Credential Manager ni OAuth: el ID token
 que devuelve está pensado para autenticar contra tu propio backend y no sirve para la API de
 InnerTube, que exige cookies de sesión de navegador (más el hash `SAPISIDHASH`).
 
@@ -214,35 +272,38 @@ hace que las respuestas anónimas salgan completas y estables en vez de degradar
 
 ## Limitaciones conocidas
 
-- El inicio de sesión dentro de la app no es de un toque: Google no acepta credenciales de apps
-  de terceros, así que la sesión se pega desde el navegador (`Cookie`) o se usa el modo invitado.
-  Sin cuenta, la app funciona con el feed anónimo y la biblioteca local, y el último Inicio
-  cargado queda guardado en el teléfono para abrirlo sin conexión.
+- Google decide si acepta el inicio de sesión en la ventana de la app: si rechaza una cuenta, hay
+  que pegar la sesión del navegador (`Cookie`). Sin cuenta, la app funciona con el feed anónimo y la
+  biblioteca local, y el último Inicio cargado queda guardado en el teléfono.
+- YouTube puede limitar un tiempo las escuchas y descargas desde una conexión ("confirma que no eres
+  un robot"). Con la sesión iniciada la app prueba otros reproductores, pero sin Premium la canción
+  puede tardar unos segundos más en empezar, y si ninguno responde solo queda esperar o cambiar de red.
 - Los directos no se pueden descargar (no son archivos, son emisiones HLS): el botón de descarga
   se sustituye por la insignia "EN VIVO".
-- Las letras se piden a LRCLIB la primera vez que se abre cada canción, así que necesitan conexión
-  y no se guardan dentro de las descargas. Si LRCLIB no tiene esa canción, la hoja lo dice y ofrece
-  reintentar; los directos no tienen letra.
-- Un vídeo con restricción de edad, privado, bloqueado por país o retirado muestra un mensaje en
-  castellano en lugar del error genérico de ExoPlayer, pero no se puede reproducir; iniciar sesión
-  con una cuenta mayor de edad resuelve el caso de la restricción de edad.
-- La biblioteca se sincroniza con la cuenta (Me gusta y playlists), pero no al revés: la app no
-  puede crear playlists, ni editar su orden o añadir canciones dentro de ellas, ni dar «no me
-  gusta», ni borrar una canción concreta de la lista de la cuenta. Quitar un Me gusta sí se manda
-  a la cuenta. La sincronización se lanza al abrir la app y desde el botón de la pestaña Biblioteca.
-- La mejor calidad de una cuenta Premium llega por el reproductor web firmado, pero solo cuando
-  Google entrega una URL directa: las canciones cifradas (las que exigen `poToken` de BotGuard)
-  se resuelven con el extractor, que sí sabe descifrarlas, así que la calidad puede quedarse en
-  la de siempre en vez de subir. La app nunca deja de reproducir por esto.
-- Las descargas viven en el almacenamiento privado de la app (no aparecen en la galería ni en
-  otras apps) y se borran al desinstalarla.
-- La página de artista se abre desde los resultados de búsqueda o desde Inicio, no arrastrando
-  el nombre del artista en el reproductor.
+- La letra de una canción que nunca se ha abierto ni descargado necesita conexión, y hay canciones
+  que ninguna de las dos fuentes tiene. Los directos no tienen letra.
+- Un vídeo privado, bloqueado por país o retirado muestra un mensaje en castellano, pero no se puede
+  reproducir. Uno con restricción de edad necesita una cuenta mayor de edad y, en la práctica,
+  Premium: a las demás YouTube no les entrega el audio completo por esta vía.
+- La biblioteca se sincroniza al abrir la app y desde el botón de la pestaña Biblioteca, no al
+  momento. Los Me gusta y No me gusta hechos sin conexión se mandan después; los cambios dentro de
+  una playlist de la cuenta necesitan conexión.
+- La calidad Premium depende de que YouTube no cambie su reproductor: si el solucionador deja de
+  entenderlo, la app sigue sonando con la calidad de siempre hasta que se actualice.
+- Las descargas viven en el almacenamiento privado de la app y se borran al desinstalarla, salvo las
+  copiadas a Música/Aeri (Música/YTM antes del cambio de nombre). Esas copias ocupan espacio aparte y
+  no se borran con la descarga.
+- El volumen de una canción se conoce cuando YouTube la entrega: las descargadas con una versión
+  anterior suenan sin igualar.
 
 ## Créditos y licencia
 
-- Inspirado en **ytm-rs** de grapedjuice (GPL-3.0); se reutilizan su icono y su identidad visual.
+- Inspirado en **Aeri** (antes ytm-rs) de grapedjuice (GPL-3.0); se reutilizan el icono y la identidad
+  visual que tenía como ytm-rs.
+- Tramos que no son música: **SponsorBlock**, con los datos de su comunidad.
 - Motor de extracción: **NewPipeExtractor** (GPL-3.0).
+- Descifrado del reproductor web: **[yt-dlp/ejs](https://github.com/yt-dlp/ejs)** (Unlicense), que
+  incluye **meriyah** (ISC) y **astring** (MIT); sus avisos van en los propios archivos.
 - Reproducción: **AndroidX Media3 / ExoPlayer**.
 - Tipografías: **DM Sans**, **Figtree** e **Inter** (SIL Open Font License).
 

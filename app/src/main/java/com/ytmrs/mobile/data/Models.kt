@@ -23,8 +23,18 @@ data class Track(
     /** Live streams are played through their HLS manifest and cannot be downloaded. */
     val isLive: Boolean = false,
     val isExplicit: Boolean = false,
+    /** The song's entry in the playlist it was read from: what moving or removing it takes. */
     val setVideoId: String? = null,
+    /** The channel of its artist, when the list said so, for opening the right page. */
+    val artistId: String? = null,
 ) {
+    /** The artist's name alone: a row may carry "Artista • Álbum" or "Artista • 3 M de vistas". */
+    val artistName: String
+        get() = artist.substringBefore(" • ").trim()
+
+    val artistUrl: String?
+        get() = artistId?.let { "https://www.youtube.com/channel/$it" }
+
     val durationLabel: String
         get() = formatDuration(durationSeconds)
 
@@ -38,6 +48,7 @@ data class Track(
         .put("live", isLive)
         .put("explicit", isExplicit)
         .put("setVideoId", setVideoId ?: JSONObject.NULL)
+        .put("artistId", artistId ?: JSONObject.NULL)
 
     companion object {
         fun fromJson(o: JSONObject): Track = Track(
@@ -50,6 +61,7 @@ data class Track(
             isLive = o.optBoolean("live", false),
             isExplicit = o.optBoolean("explicit", false),
             setVideoId = o.optString("setVideoId").takeIf { it.isNotBlank() && it != "null" },
+            artistId = o.optString("artistId").takeIf { it.isNotBlank() && it != "null" },
         )
     }
 }
@@ -92,6 +104,8 @@ data class PlaylistDetail(
     val thumbnail: String?,
     val type: CollectionType,
     val tracks: List<Track>,
+    /** One of the account's own playlists: it can be renamed, reordered and deleted. */
+    val editable: Boolean = false,
 )
 
 /** Full artist page built from a YouTube Music channel plus its albums and playlists. */

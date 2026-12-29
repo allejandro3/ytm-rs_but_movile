@@ -3,6 +3,7 @@ package com.ytmrs.mobile.playback
 import android.app.Application
 import android.content.ComponentName
 import android.net.Uri
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.ytmrs.mobile.YtmApp
+import com.ytmrs.mobile.data.LyricsResult
 import com.ytmrs.mobile.data.LyricsUiState
 import com.ytmrs.mobile.data.Track
 import com.ytmrs.mobile.data.withoutExplicit
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.net.UnknownHostException
 
 data class PlayerUiState(
     val connected: Boolean = false,
@@ -65,6 +68,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val lyrics: StateFlow<LyricsUiState> = _lyrics.asStateFlow()
 
     val liked: StateFlow<List<Track>> = library.liked
+    val disliked: StateFlow<Set<String>> = library.disliked
 
     private var controller: MediaController? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -143,7 +147,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun playbackErrorMessage(error: PlaybackException): String {
-        val messages = generateSequence(error as Throwable?) { it.cause }
+        val causes = generateSequence(error as Throwable?) { it.cause }
+        if (causes.any { it is UnknownHostException }) {
+            return "Sin conexión: solo suenan las canciones descargadas."
+        }
+        val messages = causes
             .mapNotNull { it.message?.takeIf { message -> message.isNotBlank() } }
             .toList()
         val friendly = messages.lastOrNull { message ->
@@ -219,14 +227,20 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun togglePlayPause() {
         val player = controller ?: return
-        if (player.isPlaying) player.pause() else player.play()
+        if (player.isPlaying) player.pause() else player.resume()
+    }
+
+    /** Plays, also a queue just put back from the last time or stopped by an error. */
+    private fun Player.resume() {
+        if (playbackState == Player.STATE_IDLE) prepare()
+        play()
     }
 
     fun next() {
         val player = controller ?: return
         if (player.hasNextMediaItem()) {
             player.seekToNextMediaItem()
-            player.play()
+            player.resume()
         }
     }
 
@@ -236,7 +250,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             player.seekTo(0L)
         } else if (player.hasPreviousMediaItem()) {
             player.seekToPreviousMediaItem()
-            player.play()
+            player.resume()
         } else {
             player.seekTo(0L)
         }
@@ -267,7 +281,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         val player = controller ?: return
         if (index in 0 until player.mediaItemCount) {
             player.seekToDefaultPosition(index)
-            player.play()
+            player.resume()
             refresh()
         }
     }
@@ -392,6 +406,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { librarySync.toggleLike(track) }
     }
 
+    /** "No me gusta", or taking it back, the same way. */
+    fun toggleDislike(track: Track) {
+        viewModelScope.launch { librarySync.toggleDislike(track) }
+    }
+
     // ---------------------------------------------------------------- radio and autoplay
 
     /** Turns autoplay on and off. The queue sheet and Ajustes both show it. */
@@ -461,7 +480,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             for (i in 0 until player.mediaItemCount) add(player.getMediaItemAt(i).mediaId)
         }
         val fresh = songs.withoutExplicit(prefs.filterExplicit.value)
-            .filterNot { it.id == seed || it.id in queued }
+            .filterNot { it.id == seed || it.id in queued || library.isDisliked(it.id) }
         if (fresh.isEmpty()) {
             refresh()
             return
@@ -583,7 +602,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setLoudnessNormalization(enabled: Boolean) {
         prefs.setLoudnessNormalization(enabled)
-        PlaybackService.setLoudnessNormalizationEnabled(enabled)
         _state.update { it.copy(loudnessNormalization = enabled) }
     }
 
@@ -613,14 +631,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             val result = lyricsRepository.lyricsFor(track)
             // The user may have skipped to another song while the request was in flight.
             if (lyricsTrackId != track.id) return@launch
-            _lyrics.value = when {
-                result == null ->
+            _lyrics.value = when (result) {
+                is LyricsResult.Found -> LyricsUiState.Ready(result.lyrics)
+                LyricsResult.None ->
                     LyricsUiState.Unavailable("No encontramos la letra de esta canción.")
-                result.instrumental && !result.isSynced && result.plain.isNullOrBlank() ->
-                    LyricsUiState.Ready(result)
-                !result.isSynced && result.plain.isNullOrBlank() ->
-                    LyricsUiState.Unavailable("No encontramos la letra de esta canción.")
-                else -> LyricsUiState.Ready(result)
+                LyricsResult.Failed -> LyricsUiState.Unavailable(
+                    "No se pudo buscar la letra. Comprueba la conexión y vuelve a intentarlo.",
+                )
             }
         }
     }
@@ -668,6 +685,13 @@ fun Track.toMediaItem(): MediaItem {
         .setTitle(title)
         .setArtist(artist)
         .setArtworkUri(thumbnail?.let(Uri::parse))
+        // What a MediaItem has no field for, so a song comes back from the queue as it went in.
+        .setExtras(
+            Bundle().apply {
+                putBoolean(EXTRA_EXPLICIT, isExplicit)
+                putString(EXTRA_ARTIST_ID, artistId)
+            },
+        )
     // MediaMetadata rejects C.TIME_UNSET on some Media3 versions, so only set a real length.
     // Live streams have no fixed length; the feed reports their 1-hour DVR window instead.
     if (durationSeconds > 0 && !isLive) metadata.setDurationMs(durationSeconds * 1000L)
@@ -697,8 +721,13 @@ fun MediaItem.toTrack(): Track? {
         },
         url = "https://music.youtube.com/watch?v=$mediaId",
         isLive = localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8,
+        isExplicit = metadata.extras?.getBoolean(EXTRA_EXPLICIT) == true,
+        artistId = metadata.extras?.getString(EXTRA_ARTIST_ID),
     )
 }
+
+private const val EXTRA_EXPLICIT = "ytm_explicit"
+private const val EXTRA_ARTIST_ID = "ytm_artist_id"
 
 /** A change to the queue the user just made: what to say and whether Undo brings it back. */
 data class QueueEdit(val message: String, val canUndo: Boolean)

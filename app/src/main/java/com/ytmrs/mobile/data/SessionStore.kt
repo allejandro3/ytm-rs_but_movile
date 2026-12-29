@@ -30,7 +30,11 @@ data class Account(
  * signed in in the browser, and [pageId] acts as one of that account's brand channels
  * (null means the account's own channel).
  */
-class SessionStore(context: Context) {
+class SessionStore(
+    context: Context,
+    /** The AndroidKeyStore only exists on a device: the tests read the cookies as they are. */
+    private val decrypt: (String) -> String? = { CryptoBox.decrypt(it) },
+) {
     private val sp = context.getSharedPreferences("ytm_session", Context.MODE_PRIVATE)
 
     private val _account = MutableStateFlow(loadAccount())
@@ -43,7 +47,7 @@ class SessionStore(context: Context) {
     val cookies: String?
         get() = sp.getString(KEY_COOKIES, null)
             // Older builds stored the header as plain text, so a failed decrypt means "old".
-            ?.let { CryptoBox.decrypt(it) ?: it }
+            ?.let { decrypt(it) ?: it }
             ?.takeIf { it.isNotBlank() }
 
     val signedIn: Boolean

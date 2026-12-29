@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
@@ -37,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ytmrs.mobile.data.Collection
 import com.ytmrs.mobile.data.CollectionType
 import com.ytmrs.mobile.data.DownloadEntry
+import com.ytmrs.mobile.data.SearchResult
 import com.ytmrs.mobile.data.Track
 import com.ytmrs.mobile.data.UserPlaylist
 import com.ytmrs.mobile.data.formatBytes
@@ -58,6 +61,8 @@ import com.ytmrs.mobile.ui.components.Artwork
 import com.ytmrs.mobile.ui.components.DownloadButton
 import com.ytmrs.mobile.ui.components.DownloadUi
 import com.ytmrs.mobile.ui.components.EmptyState
+import com.ytmrs.mobile.ui.components.ErrorState
+import com.ytmrs.mobile.ui.components.LoadingState
 import com.ytmrs.mobile.ui.components.TrackRowActions
 import com.ytmrs.mobile.ui.components.TrackQueueMenu
 import com.ytmrs.mobile.ui.components.TrackRow
@@ -67,6 +72,8 @@ private enum class LibraryTab(val label: String) {
     RECENT("Recientes"),
     DOWNLOADS("Descargas"),
     PLAYLISTS("Playlists"),
+    ALBUMS("Álbumes"),
+    ARTISTS("Artistas"),
 }
 
 @Composable
@@ -81,7 +88,11 @@ fun LibraryScreen(
     onOpenCollection: (Collection) -> Unit,
     onOpenSettings: () -> Unit,
     actions: TrackRowActions = TrackRowActions({}, {}),
+    onExportAll: (List<DownloadEntry>) -> Unit = {},
+    onOpenArtist: (SearchResult.Artist) -> Unit = {},
 ) {
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
+    val artists by viewModel.artists.collectAsStateWithLifecycle()
     val liked by viewModel.liked.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
@@ -166,7 +177,39 @@ fun LibraryScreen(
             }
         }
 
+        LaunchedEffect(tab, viewModel.signedIn) {
+            when (tab) {
+                LibraryTab.ALBUMS -> viewModel.loadAlbums()
+                LibraryTab.ARTISTS -> viewModel.loadArtists()
+                else -> Unit
+            }
+        }
+
         when (tab) {
+            LibraryTab.ALBUMS -> AccountList(
+                result = albums,
+                signedIn = viewModel.signedIn,
+                emptyTitle = "Sin álbumes guardados",
+                onRetry = { viewModel.loadAlbums(force = true) },
+                modifier = Modifier.weight(1f),
+                key = { it.url },
+            ) { album ->
+                AccountRow(album.title, album.subtitle, album.thumbnail, round = false) {
+                    onOpenCollection(album)
+                }
+            }
+            LibraryTab.ARTISTS -> AccountList(
+                result = artists,
+                signedIn = viewModel.signedIn,
+                emptyTitle = "Sin artistas",
+                onRetry = { viewModel.loadArtists(force = true) },
+                modifier = Modifier.weight(1f),
+                key = { it.url },
+            ) { artist ->
+                AccountRow(artist.name, "Artista", artist.thumbnail, round = true) {
+                    onOpenArtist(artist)
+                }
+            }
             LibraryTab.LIKED -> TrackList(
                 tracks = liked,
                 likedIds = liked.map { it.id }.toSet(),
@@ -206,6 +249,7 @@ fun LibraryScreen(
                 onRemove = onRemoveDownload,
                 modifier = Modifier.weight(1f),
                 actions = actions,
+                onExportAll = onExportAll,
             )
             LibraryTab.PLAYLISTS -> SavedPlaylists(
                 playlists = playlists,
@@ -314,6 +358,7 @@ private fun DownloadedSongs(
     onRemove: (Track) -> Unit,
     modifier: Modifier = Modifier,
     actions: TrackRowActions = TrackRowActions({}, {}),
+    onExportAll: (List<DownloadEntry>) -> Unit = {},
 ) {
     val tracks = songs.map { it.toTrack() }
     if (songs.isEmpty()) {
@@ -341,6 +386,13 @@ private fun DownloadedSongs(
                         .weight(1f)
                         .padding(end = 8.dp),
                 )
+                IconButton(onClick = { onExportAll(songs) }) {
+                    Icon(
+                        Icons.Rounded.FileDownload,
+                        contentDescription = "Exportar todo a Música",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 FilledTonalIconButton(onClick = { onPlay(tracks, 0) }) {
                     Icon(Icons.Rounded.PlayArrow, contentDescription = "Reproducir todo")
                 }
@@ -493,6 +545,83 @@ private fun SavedPlaylists(
                     )
                 }
             }
+        }
+    }
+}
+
+/** A list that is only on the account: loading, unread, empty or there. */
+@Composable
+private fun <T> AccountList(
+    result: Result<List<T>>?,
+    signedIn: Boolean,
+    emptyTitle: String,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+    key: (T) -> Any,
+    row: @Composable (T) -> Unit,
+) {
+    val list = result?.getOrNull()
+    when {
+        !signedIn -> EmptyState(
+            icon = Icons.Rounded.LibraryMusic,
+            title = emptyTitle,
+            message = "Inicia sesión en Ajustes para ver aquí los de tu cuenta de YouTube Music.",
+            modifier = modifier,
+        )
+        result == null -> LoadingState(modifier)
+        list == null -> ErrorState(
+            message = "No se ha podido leer de tu cuenta.",
+            onRetry = onRetry,
+            modifier = modifier,
+        )
+        list.isEmpty() -> EmptyState(
+            icon = Icons.Rounded.LibraryMusic,
+            title = emptyTitle,
+            message = "Lo que guardes en YouTube Music aparecerá aquí.",
+            modifier = modifier,
+        )
+        else -> LazyColumn(modifier, contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp)) {
+            items(list, key = key) { row(it) }
+        }
+    }
+}
+
+@Composable
+private fun AccountRow(
+    title: String,
+    subtitle: String,
+    thumbnail: String?,
+    round: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Artwork(
+            url = thumbnail,
+            modifier = Modifier.size(54.dp),
+            cornerRadius = if (round) 27.dp else 7.dp,
+            contentDescription = title,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

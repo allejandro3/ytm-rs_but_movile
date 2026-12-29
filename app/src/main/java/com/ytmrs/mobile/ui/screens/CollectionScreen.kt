@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -75,16 +75,16 @@ fun CollectionScreen(
     onCancelAll: (List<Track>) -> Unit,
     onRemoveAll: (List<Track>) -> Unit,
     actions: TrackRowActions = TrackRowActions({}, {}),
-    onRenameLocal: (String) -> Unit = {},
-    onDeleteLocal: () -> Unit = {},
-    onRemoveLocalSong: (String) -> Unit = {},
+    onRename: (String) -> Unit = {},
+    onDelete: () -> Unit = {},
+    onRemoveSong: (Int) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val detail = state.detail
     val isSaved = detail != null && saved.any { it.url == detail.url }
-    // One of this phone's own playlists can be renamed and deleted; one read from the account
-    // cannot, so those two dialogs only ever open for ours.
+    // The user's own playlists, the phone's and the account's, can be renamed and deleted;
+    // anybody else's cannot, so those two dialogs only ever open for theirs.
     var renaming by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
 
@@ -104,7 +104,7 @@ fun CollectionScreen(
             }
             Text(
                 text = when {
-                    state.localId != null -> "Mi playlist"
+                    state.editable -> "Mi playlist"
                     detail?.type == CollectionType.ALBUM -> "Álbum"
                     detail?.type == CollectionType.MIX -> "Mix"
                     else -> "Playlist"
@@ -114,7 +114,7 @@ fun CollectionScreen(
             )
             if (detail != null) {
                 val tracks = detail.tracks
-                val isLocal = state.localId != null
+
                 // Live streams have no finite file: they are excluded from batch downloads.
                 val downloadable = tracks.filterNot { it.isLive }
                 val downloading = downloadable.count {
@@ -151,9 +151,7 @@ fun CollectionScreen(
                         )
                     }
                 }
-                if (isLocal) {
-                    // Renaming and deleting a playlist of this phone: a playlist read from
-                    // the account is not ours to rename or to delete here.
+                if (state.editable) {
                     IconButton(onClick = { renaming = true }) {
                         Icon(
                             Icons.Rounded.Edit,
@@ -180,8 +178,8 @@ fun CollectionScreen(
             }
         }
 
-        // One of this phone's own playlists: renaming it and deleting it live here.
-        if (state.localId != null) {
+        // One of the user's own playlists: renaming it and deleting it live here.
+        if (state.editable) {
             if (renaming && detail != null) {
                 var name by remember(detail.title) { mutableStateOf(detail.title) }
                 AlertDialog(
@@ -199,7 +197,7 @@ fun CollectionScreen(
                     confirmButton = {
                         TextButton(
                             onClick = {
-                                onRenameLocal(name.trim())
+                                onRename(name.trim())
                                 renaming = false
                             },
                             enabled = name.isNotBlank(),
@@ -216,19 +214,20 @@ fun CollectionScreen(
                     title = { Text("¿Eliminar playlist?") },
                     text = {
                         Text(
-                            "\"${detail?.title.orEmpty()}\" se eliminará de este teléfono." +
-                                if (state.mirrored) {
-                                    " También se borrará de tu cuenta de YouTube Music."
-                                } else {
-                                    ""
-                                },
+                            "\"${detail?.title.orEmpty()}\" " + when {
+                                state.localId == null ->
+                                    "se borrará de tu cuenta de YouTube Music. No se puede deshacer."
+                                state.mirrored -> "se eliminará de este teléfono. También se " +
+                                    "borrará de tu cuenta de YouTube Music."
+                                else -> "se eliminará de este teléfono."
+                            },
                         )
                     },
                     confirmButton = {
                         TextButton(
                             onClick = {
                                 confirmingDelete = false
-                                onDeleteLocal()
+                                onDelete()
                             },
                         ) { Text("Eliminar") }
                     },
@@ -335,8 +334,13 @@ fun CollectionScreen(
                         Spacer(Modifier.height(12.dp))
                     }
                 }
-                items(detail.tracks, key = { it.id }) { track ->
-                    val index = detail.tracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+                // A playlist can hold the same song twice: its occurrence keeps the key unique.
+                val seen = HashMap<String, Int>()
+                val rows = detail.tracks.map { track ->
+                    val occurrence = seen.merge(track.id, 1, Int::plus)
+                    "${track.id}#$occurrence" to track
+                }
+                itemsIndexed(rows, key = { _, row -> row.first }) { index, (_, track) ->
                     TrackRow(
                         track = track,
                         onClick = {
@@ -348,7 +352,7 @@ fun CollectionScreen(
                         isCurrent = currentTrackId == track.id,
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (state.localId != null) {
+                                if (state.editable) {
                                     if (index > 0) {
                                         IconButton(onClick = { viewModel.moveTrack(index, index - 1) }) {
                                             Icon(
@@ -369,7 +373,7 @@ fun CollectionScreen(
                                             )
                                         }
                                     }
-                                    IconButton(onClick = { onRemoveLocalSong(track.id) }) {
+                                    IconButton(onClick = { onRemoveSong(index) }) {
                                         Icon(
                                             Icons.Rounded.Close,
                                             contentDescription = "Quitar de la playlist",

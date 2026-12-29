@@ -8,6 +8,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
@@ -26,6 +28,30 @@ data class Lyrics(
 ) {
     val isSynced: Boolean get() = lines.isNotEmpty()
 
+    fun toJson(): JSONObject = JSONObject()
+        .put(
+            "lines",
+            JSONArray().apply {
+                lines.forEach { put(JSONObject().put("t", it.timeMs).put("s", it.text)) }
+            },
+        )
+        .put("plain", plain ?: JSONObject.NULL)
+        .put("instrumental", instrumental)
+        .put("source", source)
+
+    companion object {
+        fun fromJson(o: JSONObject): Lyrics {
+            val rows = o.optJSONArray("lines") ?: JSONArray()
+            return Lyrics(
+                lines = (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
+                    .map { LyricLine(it.optLong("t"), it.optString("s")) },
+                plain = if (o.isNull("plain")) null else o.optString("plain"),
+                instrumental = o.optBoolean("instrumental"),
+                source = o.optString("source"),
+            )
+        }
+    }
+
     /** Index of the line that should be lit at [positionMs], or -1 during the intro. */
     fun indexAt(positionMs: Long): Int {
         if (lines.isEmpty() || positionMs < lines.first().timeMs) return -1
@@ -41,21 +67,39 @@ sealed interface LyricsUiState {
     data class Unavailable(val message: String) : LyricsUiState
 }
 
+/** What asking for a song's lyrics ended in. */
+sealed interface LyricsResult {
+    data class Found(val lyrics: Lyrics) : LyricsResult
+
+    /** The sources answered, and none has them. */
+    data object None : LyricsResult
+
+    /** They could not all be asked (no connection, a server down): worth trying again. */
+    data object Failed : LyricsResult
+}
+
 /**
  * Lyrics from [LRCLIB](https://lrclib.net), the same open database the desktop client uses as
  * one of its Better Lyrics sources. It returns LRC (timed) lyrics for most songs and plain text
  * for the rest, needs no account, and is queried by track/artist/duration rather than by video
  * id, so a song found in YouTube Music resolves even when its upload is not the album version.
+ * What it does not have with times is looked for in the song's own YouTube Music tab
+ * ([youtube]), as the desktop client does.
  *
- * Results (including "not found") are cached in memory for the session: skipping back and forth
- * through a queue does not hammer the API, and a song without lyrics is only asked about once.
+ * Lyrics found are kept in [directory], one file per song, so they are there without a
+ * connection: a download asks for them as part of being saved. "Not found" is only remembered
+ * for the session, and a failure not at all.
  */
-class LyricsRepository {
-    private val client = OkHttpClient.Builder()
+class LyricsRepository(
+    private val directory: File,
+    private val youtube: (videoId: String, durationSeconds: Long) -> Lyrics? = { _, _ -> null },
+    /** Songs whose lyrics must stay on the phone however old they are. */
+    private val isKept: (videoId: String) -> Boolean = { false },
+    private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
-        .build()
-
+        .build(),
+) {
     private val cache = object : LinkedHashMap<String, Lyrics?>(24, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Lyrics?>?): Boolean =
             size > MAX_CACHE
@@ -64,22 +108,62 @@ class LyricsRepository {
     /** Drops the cached answer for [trackId], so "Reintentar" really asks the source again. */
     fun forget(trackId: String) {
         synchronized(cache) { cache.remove(trackId) }
+        fileFor(trackId)?.delete()
     }
 
-    /** Returns the lyrics for [track], or null when the source has none. Never throws. */
-    suspend fun lyricsFor(track: Track): Lyrics? = withContext(Dispatchers.IO) {
+    /** The lyrics for [track]: from memory, from the phone or from the sources. Never throws. */
+    suspend fun lyricsFor(track: Track): LyricsResult = withContext(Dispatchers.IO) {
+        if (track.isLive) return@withContext LyricsResult.None
         synchronized(cache) {
-            if (cache.containsKey(track.id)) return@withContext cache[track.id]
+            if (cache.containsKey(track.id)) {
+                return@withContext cache[track.id]?.let(LyricsResult::Found) ?: LyricsResult.None
+            }
         }
-        if (track.isLive) {
-            synchronized(cache) { cache[track.id] = null }
-            return@withContext null
+        val result = read(track.id)?.let(LyricsResult::Found)
+            ?: ask(track).also { if (it is LyricsResult.Found) write(track.id, it.lyrics) }
+        if (result != LyricsResult.Failed) {
+            synchronized(cache) { cache[track.id] = (result as? LyricsResult.Found)?.lyrics }
         }
-        val fetched = runCatching { fetch(track) }
+        result
+    }
+
+    /** Timed lyrics from either source go before the plain text of any. */
+    private fun ask(track: Track): LyricsResult {
+        val lrclib = runCatching { fetch(track) }
             .onFailure { Log.d(TAG, "LRCLIB falló para ${track.id}: ${it.message}") }
-            .getOrNull()
-        synchronized(cache) { cache[track.id] = fetched }
-        fetched
+        lrclib.getOrNull()?.takeIf { it.isSynced }?.let { return LyricsResult.Found(it) }
+        val own = runCatching { youtube(track.id, track.durationSeconds) }
+            .onFailure { Log.d(TAG, "YouTube Music falló para ${track.id}: ${it.message}") }
+        val best = own.getOrNull()?.takeIf { it.isSynced } ?: lrclib.getOrNull() ?: own.getOrNull()
+        return when {
+            best != null -> LyricsResult.Found(best)
+            lrclib.isFailure || own.isFailure -> LyricsResult.Failed
+            else -> LyricsResult.None
+        }
+    }
+
+    /** Null for an id that is not a plain video id, which must not become a path. */
+    private fun fileFor(id: String): File? =
+        if (VIDEO_ID.matches(id)) File(directory, "$id.json") else null
+
+    private fun read(id: String): Lyrics? = runCatching {
+        fileFor(id)?.takeIf { it.isFile }?.let { Lyrics.fromJson(JSONObject(it.readText())) }
+    }.getOrNull()
+
+    private fun write(id: String, lyrics: Lyrics) {
+        runCatching {
+            val file = fileFor(id) ?: return
+            directory.mkdirs()
+            file.writeText(lyrics.toJson().toString())
+            trim()
+        }.onFailure { Log.d(TAG, "No se pudo guardar la letra de $id: ${it.message}") }
+    }
+
+    /** Forgets the oldest lyrics past [MAX_FILES], never those of a downloaded song. */
+    private fun trim() {
+        val loose = directory.listFiles().orEmpty().filterNot { isKept(it.nameWithoutExtension) }
+        if (loose.size <= MAX_FILES) return
+        loose.sortedBy { it.lastModified() }.take(loose.size - MAX_FILES).forEach { it.delete() }
     }
 
     /**
@@ -149,21 +233,20 @@ class LyricsRepository {
         return best?.let(::parseItem)
     }
 
+    /** The answer's text, or null when the song is not there. Throws when it did not answer. */
     private fun requestText(url: String): String? {
         val request = Request.Builder()
             .url(url)
             .header("User-Agent", USER_AGENT)
             .header("Accept", "application/json")
             .build()
-        return runCatching {
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    Log.d(TAG, "LRCLIB ${response.code}")
-                    return@use null
-                }
-                response.body?.string()
+        return client.newCall(request).execute().use { response ->
+            when {
+                response.isSuccessful -> response.body?.string()
+                response.code == 404 -> null
+                else -> throw IOException("HTTP ${response.code}")
             }
-        }.getOrNull()
+        }
     }
 
     private fun parseItem(item: JSONObject): Lyrics? {
@@ -259,7 +342,9 @@ class LyricsRepository {
         const val TAG = "YtmLyrics"
         const val BASE = "https://lrclib.net"
         const val MAX_CACHE = 120
-        val USER_AGENT = "ytm-rs-mobile/0.1.0 (Android; lyrics)"
+        const val MAX_FILES = 500
+        val VIDEO_ID = Regex("[A-Za-z0-9_-]{1,64}")
+        val USER_AGENT = "aeri-mobile/0.1.0 (Android; lyrics)"
         val TIME_TAG = Regex("\\[(\\d{1,3}):(\\d{1,2})(?:[.:](\\d{1,3}))?]")
         val WORD_TAG = Regex("<\\d{1,3}:\\d{1,2}(?:[.:]\\d{1,3})?>")
         val OFFSET_TAG = Regex("\\[offset:\\s*([+-]?\\d+)]", RegexOption.IGNORE_CASE)

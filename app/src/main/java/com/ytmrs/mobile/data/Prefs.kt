@@ -36,6 +36,42 @@ class Prefs(context: Context) {
     private val _filterExplicit = MutableStateFlow(sp.getBoolean("filter_explicit", false))
     val filterExplicit: StateFlow<Boolean> = _filterExplicit.asStateFlow()
 
+    /** Every finished download also leaves a copy in the shared Music folder. Off by default. */
+    private val _exportDownloads = MutableStateFlow(sp.getBoolean("export_downloads", false))
+    val exportDownloads: StateFlow<Boolean> = _exportDownloads.asStateFlow()
+
+    /** Silences inside and at the ends of a song are played through. */
+    private val _skipSilence = MutableStateFlow(sp.getBoolean("skip_silence", false))
+    val skipSilence: StateFlow<Boolean> = _skipSilence.asStateFlow()
+
+    fun setSkipSilence(value: Boolean) {
+        sp.edit().putBoolean("skip_silence", value).apply()
+        _skipSilence.value = value
+    }
+
+    /** The parts of a music video that are not music are skipped, as SponsorBlock marks them. */
+    private val _sponsorBlock = MutableStateFlow(sp.getBoolean("sponsor_block", false))
+    val sponsorBlock: StateFlow<Boolean> = _sponsorBlock.asStateFlow()
+
+    fun setSponsorBlock(value: Boolean) {
+        sp.edit().putBoolean("sponsor_block", value).apply()
+        _sponsorBlock.value = value
+    }
+
+    /** What is heard here also goes to the account's YouTube history. Off until asked for. */
+    private val _reportHistory = MutableStateFlow(sp.getBoolean("report_history", false))
+    val reportHistory: StateFlow<Boolean> = _reportHistory.asStateFlow()
+
+    fun setReportHistory(value: Boolean) {
+        sp.edit().putBoolean("report_history", value).apply()
+        _reportHistory.value = value
+    }
+
+    fun setExportDownloads(value: Boolean) {
+        sp.edit().putBoolean("export_downloads", value).apply()
+        _exportDownloads.value = value
+    }
+
     fun setThemeMode(value: String) {
         sp.edit().putString("theme_mode", value).apply()
         _themeMode.value = value

@@ -7,9 +7,12 @@ import com.ytmrs.mobile.YtmApp
 import com.ytmrs.mobile.data.Collection
 import com.ytmrs.mobile.data.DownloadEntry
 import com.ytmrs.mobile.data.DownloadProgress
+import com.ytmrs.mobile.data.SearchResult
 import com.ytmrs.mobile.data.Track
 import com.ytmrs.mobile.data.UserPlaylist
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class LibraryViewModel(application: Application) : AndroidViewModel(application) {
@@ -17,6 +20,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val downloads = (application as YtmApp).downloads
     private val librarySync = (application as YtmApp).librarySync
     private val playlistsStore = (application as YtmApp).playlists
+    private val repository = (application as YtmApp).repository
 
     val liked: StateFlow<List<Track>> = library.liked
     val recent: StateFlow<List<Track>> = library.recent
@@ -24,6 +28,37 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     /** The playlists made in this app: created here and, with an account, mirrored on it. */
     val myPlaylists: StateFlow<List<UserPlaylist>> = playlistsStore.playlists
     val searches: StateFlow<List<String>> = library.searches
+
+    /** The account's albums and artists, read when their tab is opened. Null until then. */
+    private val _albums = MutableStateFlow<Result<List<Collection>>?>(null)
+    val albums: StateFlow<Result<List<Collection>>?> = _albums.asStateFlow()
+    private val _artists = MutableStateFlow<Result<List<SearchResult.Artist>>?>(null)
+    val artists: StateFlow<Result<List<SearchResult.Artist>>?> = _artists.asStateFlow()
+
+    fun loadAlbums(force: Boolean = false) = loadTab(_albums, force) { repository.accountAlbums() }
+
+    fun loadArtists(force: Boolean = false) = loadTab(_artists, force) { repository.accountArtists() }
+
+    private fun <T> loadTab(
+        into: MutableStateFlow<Result<List<T>>?>,
+        force: Boolean,
+        read: suspend () -> List<T>,
+    ) {
+        if (!signedIn) {
+            into.value = Result.success(emptyList())
+            return
+        }
+        // An empty or failed answer is asked again; a list already read waits for the button.
+        if (!force && !into.value?.getOrNull().isNullOrEmpty()) return
+        into.value = null
+        viewModelScope.launch { into.value = runCatching { read() } }
+    }
+
+    /** What belonged to the account that was signed in, so another one does not see it. */
+    fun onSessionChanged() {
+        _albums.value = null
+        _artists.value = null
+    }
 
     /** True when the library is being read from the account. */
     val syncing: StateFlow<Boolean> = librarySync.syncing

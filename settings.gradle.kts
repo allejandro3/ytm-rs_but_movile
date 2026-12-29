@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ytm-rs-mobile"
+rootProject.name = "aeri-mobile"
 include(":app")
