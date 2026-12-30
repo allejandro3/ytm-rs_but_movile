@@ -280,7 +280,7 @@ class InnerTube(
             JSONObject()
                 .put("clientName", "WEB_REMIX")
                 .put("clientVersion", CLIENT_VERSION)
-                .put("hl", "en")
+                .put("hl", contentLanguage())
                 .put("gl", countryCode())
                 .apply { visitor.data?.let { put("visitorData", it) } },
         )
@@ -292,6 +292,10 @@ class InnerTube(
                 // body field is the one that decides which library the feed comes from.
                 .apply { if (includeIdentity) session.pageId?.let { put("onBehalfOfUser", it) } },
         )
+
+    /** Titles, shelves and moods come in the language the app is shown in. */
+    private fun contentLanguage(): String =
+        str(R.string.language_tag).substringBefore('-').ifBlank { "en" }
 
     private fun countryCode(): String =
         (runCatching { Resources.getSystem().configuration.locales[0].country }.getOrNull() ?: Locale.getDefault().country)
@@ -335,7 +339,7 @@ class InnerTube(
             JSONObject()
                 .put("clientName", "WEB")
                 .put("clientVersion", WEB_CLIENT_VERSION)
-                .put("hl", "en")
+                .put("hl", contentLanguage())
                 .put("gl", countryCode()),
         )
 
@@ -1530,7 +1534,7 @@ class InnerTube(
 
     private fun collectionArtist(subtitle: String): String {
         var value = subtitle.trim()
-        for (prefix in listOf("Album", "Single", "Sencillo", "EP", "Playlist")) {
+        for (prefix in listOf("Álbum", "Album", "Single", "Sencillo", "EP", "Playlist")) {
             if (value.startsWith(prefix, ignoreCase = true)) {
                 value = value.removePrefix(prefix).trimStart(' ', '•', '·', '-', '|')
             }
@@ -1683,7 +1687,7 @@ class InnerTube(
                     JSONObject()
                         .put("clientName", "ANDROID_MUSIC")
                         .put("clientVersion", ANDROID_CLIENT_VERSION)
-                        .put("hl", "en")
+                        .put("hl", contentLanguage())
                         .put("gl", countryCode()),
                 ),
             )

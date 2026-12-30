@@ -7,7 +7,7 @@ WebView: the interface is written in Kotlin + Jetpack Compose and music plays th
 
 ## Download
 
-You can download the built APK directly by clicking [Download APK (latest version)](https://github.com/allejandro3/ytm-rs_but_movile/releases/latest/download/YTM-rs_movile.apk) or by visiting the [GitHub Releases](https://github.com/allejandro3/ytm-rs_but_movile/releases).
+You can download the built APK directly by clicking [Download APK (latest version)](https://github.com/allejandro3/ytm-rs_but_movile/releases/latest/download/aeri-mobile.apk) or by visiting the [GitHub Releases](https://github.com/allejandro3/ytm-rs_but_movile/releases).
 
 ![Home](shots/31_final_cold_home.png)
 
@@ -140,7 +140,7 @@ The tests need no phone, account or connection (the network is simulated):
 3. Build the APK with `.\gradlew.bat :app:assembleRelease`. It is signed and written to
    `app/build/outputs/apk/release/app-release.apk`; without that file it comes out unsigned and
    cannot be installed.
-4. When uploading it to Releases, name it `YTM-rs_movile.apk`: the download link above uses that
+4. When uploading it to Releases, name it `aeri-mobile.apk`: the download link above uses that
    name.
 
 ## Architecture
